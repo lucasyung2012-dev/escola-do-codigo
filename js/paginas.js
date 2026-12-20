@@ -1,4 +1,4 @@
-/* Escola do Código: as páginas INÍCIO, TRILHA, CÓDIGO DO JOGO, GLOSSÁRIO e PROGRESSO. */
+/* Escola do Código: as páginas INÍCIO, TRILHA (os cursos), CURSO (as partes e lições de um curso), CÓDIGO DO JOGO, GLOSSÁRIO e PROGRESSO. */
 
 /* O que cada parte da trilha ensina. */
 const PARTES_INFO = [
@@ -6,6 +6,12 @@ const PARTES_INFO = [
   {nome: "Do jeito do jogo", ensina: "O jeito que o Coliseu é escrito: atalhos que o jogo usa em todo arquivo, a conta do dano, o fôlego, o laço do jogo, colisão, arquivos que conversam, TypeScript, telas em React, testes e Git."},
   {nome: "Save, som, IA e 3D", ensina: "Salvar o jogo sem nunca perder o save, sons feitos de números, estados do gladiador, um inimigo que persegue, a cidade em 3D com three.js e como publicar o seu próprio site."},
   {nome: "Programar com IA", ensina: "Ler código que você não escreveu, seguir um nome pelo projeto, entender erros em inglês, achar os bugs que a IA costuma criar, conferir sem confiar, ler um diff, pedir bem e revisar uma mudança."}
+];
+
+const PARTES_PY_INFO = [
+  {nome: "Primeiros passos", ensina: "print, comentários, variáveis, contas, f-strings, input, decisões com if/elif/else, a indentação (que no Python é obrigatória), while, for com range, listas, funções e um projeto: uma luta por turnos no texto."},
+  {nome: "Organizando dados", ensina: "Listas a fundo, dicionários (o gladiador inteiro numa variável), tuplas, laços em listas e dicionários, list comprehension, valores padrão, os módulos random e math, try/except, o save em JSON e um projeto: ranking e loja."},
+  {nome: "Ideias maiores", ensina: "Classes e objetos, herança com Cassius, Octavius e Helios, estados, desenho na tela de pixels, um mini jogo com as setas, testes com assert e, no fim, JavaScript e Python lado a lado."}
 ];
 
 const Paginas = (() => {
@@ -28,44 +34,76 @@ function proximaVisita(){
   return -1;
 }
 
+/* ================= OS CURSOS ================= */
+const CURSOS_INFO = [
+  {id: "js", nome: "JavaScript e TypeScript", sub: "A linguagem do Coliseu das IAs e da internet.", ensina: "Do zero até ler o código de verdade do jogo: variáveis, funções, a tela de pixels, React, 3D, save, testes e como revisar o que a IA escreve.", href: "#curso-js"},
+  {id: "py", nome: "Python", sub: "Python de verdade, rodando dentro do navegador.", ensina: "A linguagem mais usada para aprender, para ciência e para IA: print, input, listas, dicionários, classes, a tela de pixels e um mini jogo. E no fim, JavaScript e Python lado a lado.", href: "#curso-py"},
+  {id: "outras", nome: "Outras linguagens", breve: true, ensina: "Java, C#, Lua e outras. As mesmas ideias que você já sabe, com outras roupas."},
+  {id: "ia", nome: "Programar com IA", breve: true, ensina: "Um curso só sobre trabalhar com a IA em projetos inteiros: pedir bem, conferir, revisar e consertar."}
+];
+const licaoPyFeita = i => SP.feitos.includes(i);
+const contaPy = (de, ate) => SP.feitos.filter(i => i >= de && i <= ate).length;
+const feitasJs = () => S.feitos.filter(i => i >= 0 && i < L.length).length;
+const feitasPy = () => SP.feitos.filter(i => i >= 0 && i < LP.length).length;
+const tipoDaLicaoPy = l => l.tipo === "quiz" ? "perguntas" : l.anim || l.setas ? "jogo na tela" : l.tela ? "tela de pixels" : l.ent !== undefined ? "código com input" : "código";
+function proximaLicaoPy(){
+  if (!licaoPyFeita(SP.atual)) return SP.atual;
+  for (let k = 1; k <= LP.length; k++) { const i = (SP.atual + k) % LP.length; if (!licaoPyFeita(i)) return i; }
+  return -1;
+}
+/* um cartão grande de curso (o mesmo no INÍCIO e na TRILHA) */
+function cartaoCurso(c, ultimo){
+  if (c.breve) return `<article class="curso breve" aria-label="${esc(c.nome)}: em breve">
+    <span class="etapa">EM BREVE</span><h3>${esc(c.nome)}</h3><p>${esc(c.ensina)}</p>
+    <button class="bt" disabled>AINDA NÃO ABRIU</button></article>`;
+  const js = c.id === "js";
+  const partes = js ? PARTES.map((p, k) => ({n: PARTES_INFO[k].nome, tot: p.ate - p.de + 1, f: contaLicoes(p.de, p.ate), href: `#parte-${k + 1}`}))
+                    : PARTES_PY.map((p, k) => ({n: PARTES_PY_INFO[k].nome, tot: p.ate - p.de + 1, f: contaPy(p.de, p.ate), href: `#py-parte-${k + 1}`}));
+  const tot = js ? L.length : LP.length, f = js ? feitasJs() : feitasPy();
+  const prox = js ? proximaLicao() : proximaLicaoPy();
+  const cont = prox < 0 ? "" : `<a class="bt pri" href="${js ? "#licao-" : "#py-"}${prox + 1}">${f ? "CONTINUAR" : "COMEÇAR"}<span class="so-leitor"> o curso de ${esc(c.nome)}</span></a>`;
+  return `<article class="curso ${c.id === ultimo ? "agora" : ""}" aria-labelledby="tc-${c.id}">
+    <span class="etapa">CURSO · ${tot} LIÇÕES${c.id === ultimo ? " · VOCÊ PAROU AQUI" : ""}</span>
+    <h3 id="tc-${c.id}">${esc(c.nome)}</h3>
+    <p class="sub">${esc(c.sub)}</p>
+    <p>${esc(c.ensina)}</p>
+    <span class="quanto">${f} de ${tot} lições feitas</span>${barra(f, tot)}
+    <ul class="curso-partes">${partes.map((p, k) => `<li><a href="${p.href}"><span>Parte ${k + 1}: ${esc(p.n)}</span><small>${p.f} de ${p.tot}</small></a></li>`).join("")}</ul>
+    <div class="linha-bt">${cont}<a class="bt" href="${c.href}">VER AS LIÇÕES</a></div>
+  </article>`;
+}
+const cartaoJogo = () => { const nv = VS.feitos.length; return `<article class="curso jogo">
+    <span class="etapa">DEPOIS DO JAVASCRIPT: O JOGO DE VERDADE</span>
+    <h3>Código do jogo</h3>
+    <p>16 visitas aos arquivos de verdade do Coliseu das IAs: a luta, a pixel art, o save, a cidade 3D, os sons, os testes, a História e a publicação. Toque em cada linha para ver a explicação.</p>
+    <span class="quanto">${nv} de ${V.length} visitas feitas</span>${barra(nv, V.length)}
+    <div class="linha-bt"><a class="bt" href="#jogo">VER AS VISITAS</a></div>
+  </article>`; };
+
 /* ================= INÍCIO ================= */
 function inicio(){
-  const n = proximaLicao(), feitas = S.feitos.filter(i => i < L.length).length;
+  const ultimo = cursoUltimo();
+  const nj = feitasJs(), npy = feitasPy();
   const nv = VS.feitos.length, nd = D.filter(d => SD.feitos[d.id]).length;
   let cont;
-  if (n >= 0) cont = `<a class="bt claro continuar" href="#licao-${n + 1}">${feitas ? "CONTINUAR DE ONDE PAREI" : "COMEÇAR A PRIMEIRA LIÇÃO"}<small>Lição ${n + 1} · ${esc(L[n].t)}</small></a>`;
-  else { const v = proximaVisita(); cont = v >= 0 ? `<a class="bt claro continuar" href="#visita-${v + 1}">TRILHA COMPLETA: SIGA NO CÓDIGO DO JOGO<small>Visita ${v + 1} · ${esc(V[v].t)}</small></a>` : `<a class="bt claro continuar" href="#desafios">TUDO FEITO! QUE TAL UM DESAFIO LIVRE?<small>${nd} de ${D.length} desafios feitos</small></a>`; }
-  const parteAgora = n >= 0 ? parteDe(n) : 4;
-  const paradas = PARTES.map((p, k) => {
-    const tot = p.ate - p.de + 1, f = contaLicoes(p.de, p.ate);
-    const alvo = (() => { for (let i = p.de; i <= p.ate; i++) if (!licaoFeita(i)) return i; return p.de; })();
-    return `<li class="parada ${k === parteAgora ? "agora" : ""}">
-      <span class="etapa">PARTE ${k + 1}${k === parteAgora ? " · VOCÊ ESTÁ AQUI" : ""}</span>
-      <h3>${esc(PARTES_INFO[k].nome)}</h3>
-      <p>${esc(PARTES_INFO[k].ensina)}</p>
-      <span class="quanto">Lições ${p.de + 1} a ${p.ate + 1} · ${tot} lições · ${f} feitas</span>${barra(f, tot)}
-      <a class="bt peq" href="#licao-${alvo + 1}">${f === tot ? "REVER" : f ? "CONTINUAR" : "COMEÇAR"} A PARTE ${k + 1}</a>
-    </li>`;
-  }).join("") + `<li class="parada jogo ${parteAgora === 4 ? "agora" : ""}">
-      <span class="etapa">DEPOIS: O JOGO DE VERDADE${parteAgora === 4 ? " · VOCÊ ESTÁ AQUI" : ""}</span>
-      <h3>Código do jogo</h3>
-      <p>16 visitas aos arquivos de verdade do Coliseu das IAs: a luta, a pixel art, o save, a cidade 3D, os sons, os testes, a História e a publicação. Toque em cada linha para ver a explicação.</p>
-      <span class="quanto">16 visitas · ${nv} feitas · cada uma diz depois de qual lição ela fica fácil</span>${barra(nv, V.length)}
-      <a class="bt peq" href="#jogo">VER AS VISITAS</a>
-    </li>`;
+  const n = proximaLicao(), np = proximaLicaoPy();
+  if (ultimo === "py" && np >= 0) cont = `<a class="bt claro continuar" href="#py-${np + 1}">${npy ? "CONTINUAR DE ONDE PAREI" : "COMEÇAR O PYTHON"}<small>Python · lição ${np + 1} · ${esc(LP[np].t)}</small></a>`;
+  else if (n >= 0) cont = `<a class="bt claro continuar" href="#licao-${n + 1}">${nj ? "CONTINUAR DE ONDE PAREI" : "COMEÇAR A PRIMEIRA LIÇÃO"}<small>JavaScript · lição ${n + 1} · ${esc(L[n].t)}</small></a>`;
+  else if (np >= 0) cont = `<a class="bt claro continuar" href="#py-${np + 1}">JAVASCRIPT COMPLETO: SIGA NO PYTHON<small>Python · lição ${np + 1} · ${esc(LP[np].t)}</small></a>`;
+  else { const v = proximaVisita(); cont = v >= 0 ? `<a class="bt claro continuar" href="#visita-${v + 1}">CURSOS COMPLETOS: SIGA NO CÓDIGO DO JOGO<small>Visita ${v + 1} · ${esc(V[v].t)}</small></a>` : `<a class="bt claro continuar" href="#desafios">TUDO FEITO! QUE TAL UM DESAFIO LIVRE?<small>${nd} de ${D.length} desafios feitos</small></a>`; }
   $("vInicio").innerHTML = `
   <div class="faixa heroi"><div class="wrap">
     <h1 tabindex="-1" data-titulo>Escola do Código</h1>
     <p>Aprender a ler, escrever e conferir código, do zero, uma ideia de cada vez. Você lê, roda, muda as coisas e cumpre o desafio. Errar faz parte: o computador sempre te diz onde foi.</p>
-    <div class="linha-bt">${cont}<a class="bt vazado" href="#trilha">VER A TRILHA</a></div>
-    <div class="resumo"><span>${feitas} de ${L.length} lições</span><span>${nv} de ${V.length} visitas</span><span>${nd} de ${D.length} desafios</span></div>
+    <div class="linha-bt">${cont}<a class="bt vazado" href="#trilha">VER OS CURSOS</a></div>
+    <div class="resumo"><span>${nj} de ${L.length} lições de JavaScript</span><span>${npy} de ${LP.length} lições de Python</span><span>${nv} de ${V.length} visitas</span><span>${nd} de ${D.length} desafios</span></div>
   </div></div>
   <div class="wrap corpo">
     <section class="caixa-ia" aria-labelledby="tIdeia">
       <div>
         <h2 id="tIdeia">A ideia desta escola</h2>
         <p>No Coliseu das IAs, quem escreve a maior parte do código é a IA. Ela é a ferramenta principal, e isso não vai mudar. Mas quem decide o jogo é você. Para decidir bem, você precisa entender o que ela escreveu.</p>
-        <p>Você também vai escrever código aqui, porque é escrevendo que se aprende a ler.</p>
+        <p>Você também vai escrever código aqui, porque é escrevendo que se aprende a ler. E não só numa linguagem: quem entende as ideias lê qualquer uma.</p>
       </div>
       <div>
         <p><b>Esta escola treina três coisas:</b></p>
@@ -77,27 +115,41 @@ function inicio(){
       </div>
     </section>
 
-    <h2 class="titulo-sec">O mapa do curso</h2>
-    <p class="sem">Siga na ordem: cada parte usa o que veio antes. O código do jogo não é trancado: dá para espiar a qualquer hora, e cada visita diz depois de qual lição ela fica fácil.</p>
-    <ol class="mapa">${paradas}</ol>
+    <h2 class="titulo-sec">O mapa dos cursos</h2>
+    <p class="sem">Comece pelo JavaScript: é a linguagem do Coliseu. O Python pode vir junto ou depois: as ideias são as mesmas e uma linguagem ajuda a entender a outra. O código do jogo não é trancado: dá para espiar a qualquer hora.</p>
+    <div class="cursos">${CURSOS_INFO.map(c => cartaoCurso(c, ultimo)).join("")}${cartaoJogo()}</div>
 
     <h2 class="titulo-sec">Fora da trilha</h2>
     <div class="extras">
-      <a href="#desafios"><b>Desafios livres</b><span>${D.length} pedidos sem resposta pronta, em três níveis. Você faz do zero. ${nd} feitos.</span></a>
-      <a href="#caderno"><b>Caderno</b><span>Guarde os seus códigos com nome, para abrir e rodar quando quiser.</span></a>
+      <a href="#desafios"><b>Desafios livres</b><span>${D.length} pedidos sem resposta pronta, em três níveis, em JavaScript e em Python. Você faz do zero. ${nd} feitos.</span></a>
+      <a href="#caderno"><b>Caderno</b><span>Guarde os seus códigos com nome, em JavaScript ou Python, para abrir e rodar quando quiser.</span></a>
       <a href="#glossario"><b>Glossário</b><span>${GLOS.length} palavras difíceis, por assunto, com tradução do inglês e exemplo.</span></a>
-      <a href="#progresso"><b>Progresso</b><span>Tudo o que você já fez. E como levar o progresso para outro aparelho.</span></a>
+      <a href="#progresso"><b>Progresso</b><span>Tudo o que você já fez, por curso. E como levar o progresso para outro aparelho.</span></a>
       <a href="#inicio" data-acao="revisao"><b>Revisão de surpresa</b><span>A cada 3 lições aparecem 3 perguntas rápidas sobre o que você já fez. Ou abra quando quiser.</span></a>
     </div>
 
     <h2 class="titulo-sec">Usar como aplicativo</h2>
-    <p class="sem">No iPhone: abra no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. No Android: no Chrome, toque nos três pontinhos e em <b>Instalar app</b>. Depois da primeira visita, a escola funciona até sem internet. O progresso fica guardado neste aparelho; para levar para outro, use <a href="#progresso">Progresso</a>.</p>
+    <p class="sem">No iPhone: abra no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. No Android: no Chrome, toque nos três pontinhos e em <b>Instalar app</b>. Depois da primeira visita, a escola funciona até sem internet (o Python fica guardado depois da primeira lição de Python). O progresso fica guardado neste aparelho; para levar para outro, use <a href="#progresso">Progresso</a>.</p>
   </div>`;
 }
 
-/* ================= TRILHA ================= */
+/* ================= TRILHA: os cursos ================= */
 function trilhaPagina(){
-  const tot = S.feitos.filter(i => i < L.length).length, atual = proximaLicao();
+  const ultimo = cursoUltimo();
+  $("vTrilha").innerHTML = `
+  <div class="faixa"><div class="wrap">
+    <h1 tabindex="-1" data-titulo>Trilha</h1>
+    <p>Os cursos da escola. Cada curso tem as suas partes e lições, com explicação, um editor para rodar o código e um desafio que confere sozinho.</p>
+    <p><b>${feitasJs()} de ${L.length} lições de JavaScript · ${feitasPy()} de ${LP.length} lições de Python.</b></p>
+  </div></div>
+  <div class="wrap corpo">
+    <div class="cursos">${CURSOS_INFO.map(c => cartaoCurso(c, ultimo)).join("")}${cartaoJogo()}</div>
+  </div>`;
+}
+
+/* ================= um CURSO: as partes e as lições ================= */
+function cursoJs(){
+  const tot = feitasJs(), atual = proximaLicao();
   const blocos = PARTES.map((p, k) => {
     const n = p.ate - p.de + 1, f = contaLicoes(p.de, p.ate);
     const itens = L.slice(p.de, p.ate + 1).map((l, j) => {
@@ -112,15 +164,42 @@ function trilhaPagina(){
       ${visitas.length ? `<p class="sem" style="margin-top:12px">No código do jogo, depois desta parte: ${visitas.map(vi => `<a href="#visita-${vi + 1}">visita ${vi + 1} (${esc(V[vi].t)})</a>`).join(", ")}.</p>` : ""}
     </section>`;
   }).join("");
-  $("vTrilha").innerHTML = `
+  $("vCurso").innerHTML = `
   <div class="faixa"><div class="wrap">
-    <h1 tabindex="-1" data-titulo>Trilha</h1>
+    <div class="migalha"><a href="#trilha">TRILHA</a> <span aria-hidden="true">›</span> CURSO</div>
+    <h1 tabindex="-1" data-titulo>JavaScript e TypeScript</h1>
     <p>As ${L.length} lições, em 4 partes. Cada lição tem explicação, um editor para rodar o código e um desafio que confere sozinho.</p>
     <div class="barra" aria-hidden="true"><i style="width:${pct(tot, L.length)}%"></i></div>
     <p><b>${tot} de ${L.length} lições feitas.</b></p>
   </div></div>
   <div class="wrap corpo">
-    <nav class="chips" aria-label="Partes da trilha">${PARTES.map((p, k) => `<a href="#parte-${k + 1}">PARTE ${k + 1}: ${esc(PARTES_INFO[k].nome.toUpperCase())}</a>`).join("")}<a href="#jogo">DEPOIS: CÓDIGO DO JOGO</a></nav>
+    <nav class="chips" aria-label="Partes do curso">${PARTES.map((p, k) => `<a href="#parte-${k + 1}">PARTE ${k + 1}: ${esc(PARTES_INFO[k].nome.toUpperCase())}</a>`).join("")}<a href="#jogo">DEPOIS: CÓDIGO DO JOGO</a></nav>
+    ${blocos}
+  </div>`;
+}
+function cursoPy(){
+  const tot = feitasPy(), atual = proximaLicaoPy();
+  const blocos = PARTES_PY.map((p, k) => {
+    const n = p.ate - p.de + 1, f = contaPy(p.de, p.ate);
+    const itens = LP.slice(p.de, p.ate + 1).map((l, j) => {
+      const i = p.de + j, feita = licaoPyFeita(i);
+      return `<li class="${feita ? "feito" : ""} ${i === atual ? "atual" : ""}"><a href="#py-${i + 1}"><span class="n">${i + 1}</span><span>${esc(l.t)}</span><small>${feita ? "<b>feita</b> · " : ""}${tipoDaLicaoPy(l)}</small></a></li>`;
+    }).join("");
+    return `<section class="bloco-parte" id="bloco-py-parte-${k + 1}" aria-labelledby="tPyParte${k + 1}">
+      <div class="cab-parte"><span class="etapa">PARTE ${k + 1} · LIÇÕES ${p.de + 1} A ${p.ate + 1}</span><h2 id="tPyParte${k + 1}">${esc(PARTES_PY_INFO[k].nome)}</h2><span class="quanto">${f} de ${n}</span><p>${esc(PARTES_PY_INFO[k].ensina)}</p>${barra(f, n)}</div>
+      <ol class="licoes-lista">${itens}</ol>
+    </section>`;
+  }).join("");
+  $("vCurso").innerHTML = `
+  <div class="faixa"><div class="wrap">
+    <div class="migalha"><a href="#trilha">TRILHA</a> <span aria-hidden="true">›</span> CURSO</div>
+    <h1 tabindex="-1" data-titulo>Python</h1>
+    <p>As ${LP.length} lições, em 3 partes. É Python de verdade, rodando dentro do navegador: na primeira lição ele demora uns segundos para carregar, e depois fica guardado (funciona até sem internet).</p>
+    <div class="barra" aria-hidden="true"><i style="width:${pct(tot, LP.length)}%"></i></div>
+    <p><b>${tot} de ${LP.length} lições feitas.</b></p>
+  </div></div>
+  <div class="wrap corpo">
+    <nav class="chips" aria-label="Partes do curso">${PARTES_PY.map((p, k) => `<a href="#py-parte-${k + 1}">PARTE ${k + 1}: ${esc(PARTES_PY_INFO[k].nome.toUpperCase())}</a>`).join("")}<a href="#desafios">DESAFIOS DE PYTHON</a></nav>
     ${blocos}
   </div>`;
 }
@@ -165,7 +244,9 @@ function glossario(){
   const onde = x => {
     const ls = (x.l || []).map(n => `<a href="#licao-${n}">lição ${n}</a>`);
     const vs = (x.v || []).map(n => `<a href="#visita-${n}">visita ${n} do jogo</a>`);
+    const ps = (x.p || []).map(n => `<a href="#py-${n}">lição ${n} de Python</a>`);
     const partes = [];
+    if (ps.length) partes.push("Aparece na " + ps.join(", "));
     if (ls.length) partes.push("Aparece na " + ls.join(", "));
     if (vs.length) partes.push((ls.length ? "e na " : "Aparece na ") + vs.join(", "));
     if (x.d2) partes.push("Aparece no " + esc(x.d2));
@@ -231,12 +312,14 @@ function validarImport(txt){
 function progresso(){
   const nl = S.feitos.filter(i => i < L.length).length, nv = VS.feitos.length, nd = D.filter(d => SD.feitos[d.id]).length, rv = revisaoNumeros();
   const porParte = PARTES.map((p, k) => { const n = p.ate - p.de + 1, f = contaLicoes(p.de, p.ate); return `<div class="item"><span>Parte ${k + 1}: ${esc(PARTES_INFO[k].nome)}</span><small>${f} de ${n}</small>${barra(f, n)}</div>`; }).join("");
+  const porPartePy = PARTES_PY.map((p, k) => { const n = p.ate - p.de + 1, f = contaPy(p.de, p.ate); return `<div class="item"><span>Parte ${k + 1}: ${esc(PARTES_PY_INFO[k].nome)}</span><small>${f} de ${n}</small>${barra(f, n)}</div>`; }).join("");
+  const npy = feitasPy();
   const porGrupo = GRUPOS_VISITAS.map(g => { const f = g.v.filter(n => visitaFeita(n - 1)).length; return `<div class="item"><span>${esc(g.t)}</span><small>${f} de ${g.v.length}</small>${barra(f, g.v.length)}</div>`; }).join("");
   const porNivel = [1, 2, 3].map(nv2 => { const l = D.filter(d => d.nivel === nv2), f = l.filter(d => SD.feitos[d.id]).length; return `<div class="item"><span>${NIVEL[nv2][0].toUpperCase() + NIVEL[nv2].slice(1)}</span><small>${f} de ${l.length}</small>${barra(f, l.length)}</div>`; }).join("");
   let imp = "";
   if (importPendente) imp = `<div class="confirma" role="alert"><p>Trocar o progresso deste aparelho pelo importado${importPendente.quando ? " (exportado em " + esc(new Date(importPendente.quando).toLocaleDateString("pt-BR")) + ")" : ""}? O que está aqui agora será substituído.</p><div class="linha-bt"><button class="bt pri" data-p="impSim">SIM, IMPORTAR</button><button class="bt" data-p="impNao">NÃO</button></div></div>`;
   let apagar = `<button class="bt" data-p="apagar">APAGAR O PROGRESSO</button>`;
-  if (pedeApagarTudo) apagar = `<div class="confirma" role="alert"><p>Apagar as lições, visitas, desafios e revisões feitas neste aparelho? Não dá para desfazer. Dica: exporte antes, para guardar uma cópia.</p><label><input type="checkbox" id="apagarCaderno"> Apagar também o caderno (os seus códigos guardados)</label><div class="linha-bt"><button class="bt pri" data-p="apagarSim">SIM, APAGAR</button><button class="bt" data-p="apagarNao">NÃO</button></div></div>`;
+  if (pedeApagarTudo) apagar = `<div class="confirma" role="alert"><p>Apagar as lições (dos dois cursos), visitas, desafios e revisões feitas neste aparelho? Não dá para desfazer. Dica: exporte antes, para guardar uma cópia.</p><label><input type="checkbox" id="apagarCaderno"> Apagar também o caderno (os seus códigos guardados)</label><div class="linha-bt"><button class="bt pri" data-p="apagarSim">SIM, APAGAR</button><button class="bt" data-p="apagarNao">NÃO</button></div></div>`;
   $("vProgresso").innerHTML = `
   <div class="faixa"><div class="wrap">
     <h1 tabindex="-1" data-titulo>Progresso</h1>
@@ -244,13 +327,15 @@ function progresso(){
   </div></div>
   <div class="wrap corpo">
     <div class="num-grande">
-      <div><b>${nl}/${L.length}</b>lições</div>
+      <div><b>${nl}/${L.length}</b>lições de JavaScript</div>
+      <div><b>${npy}/${LP.length}</b>lições de Python</div>
       <div><b>${nv}/${V.length}</b>visitas ao jogo</div>
       <div><b>${nd}/${D.length}</b>desafios livres</div>
       <div><b>${rv.certas}/${rv.n}</b>respostas certas na revisão</div>
       <div><b>${SC.itens.length}</b>${SC.itens.length === 1 ? "código no caderno" : "códigos no caderno"}</div>
     </div>
-    <section class="painel" aria-labelledby="pp1"><h2 id="pp1">Lições, por parte</h2><div class="barras">${porParte}</div></section>
+    <section class="painel" aria-labelledby="pp1"><h2 id="pp1">Curso de JavaScript e TypeScript, por parte</h2><div class="barras">${porParte}</div></section>
+    <section class="painel" aria-labelledby="pp1b"><h2 id="pp1b">Curso de Python, por parte</h2><div class="barras">${porPartePy}</div></section>
     <section class="painel" aria-labelledby="pp2"><h2 id="pp2">Código do jogo, por assunto</h2><div class="barras">${porGrupo}</div></section>
     <section class="painel" aria-labelledby="pp3"><h2 id="pp3">Desafios livres, por nível</h2><div class="barras">${porNivel}</div></section>
     <section class="painel" aria-labelledby="pp4"><h2 id="pp4">Levar o progresso para outro aparelho</h2>
@@ -325,5 +410,5 @@ document.addEventListener("click", e => {
   e.preventDefault(); abrirRevisao(faltamResp() ? "As perguntas que ficaram para depois:" : "Três perguntas rápidas sobre lições que você já fez.");
 });
 
-return {inicio, trilha: trilhaPagina, jogo, glossario, progresso};
+return {inicio, trilha: trilhaPagina, cursoJs, cursoPy, jogo, glossario, progresso};
 })();

@@ -6,7 +6,9 @@ const CHAVES = {
   desafios: "escola-desafios-v1",
   caderno: "escola-caderno-v1",
   revisao: "escola-revisao-v1",
-  jogo: "escola-jogo-v1"
+  jogo: "escola-jogo-v1",
+  python: "escola-python-v1",
+  cursos: "escola-cursos-v1"
 };
 
 function eq(a, b){ try { return JSON.stringify(a) === JSON.stringify(b); } catch(e) { return false; } }

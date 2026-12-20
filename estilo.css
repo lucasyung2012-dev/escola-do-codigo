@@ -159,8 +159,17 @@ textarea#codigo:focus-visible{box-shadow:inset 0 0 0 3px var(--gold)}
 .botoes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .botoes button,.resp button,.quiz .conf{min-height:44px;padding:0 16px;border:3px solid var(--ink);background:var(--card);color:var(--ink);font:700 17px "Pixelify Sans",monospace;cursor:pointer;border-radius:0}
 .botoes button.rodar,.quiz .conf{background:var(--redbg);border-color:var(--redbg);color:#fff;padding:0 26px}
-.so-licao,.so-desafio,.so-caderno{display:none}
-body[data-modo=licao] .so-licao,body[data-modo=desafio] .so-desafio,body[data-modo=caderno] .so-caderno{display:inline-block}
+.so-licao,.so-desafio,.so-caderno,.so-py{display:none}
+body[data-modo=licao] .so-licao,body[data-modo=desafio] .so-desafio,body[data-modo=caderno] .so-caderno,body[data-modo=py] .so-py{display:inline-block}
+.botoes button.parar{background:var(--ink);border-color:var(--ink);color:var(--bg);padding:0 22px}
+.botoes button[hidden]{display:none}
+.entradas{margin:0 0 10px;background:var(--card);border:3px solid var(--ink);padding:8px 10px 10px}
+.entradas label{display:block;font-size:15px;margin-bottom:6px}
+.entradas textarea{display:block;width:100%;min-height:64px;resize:vertical;background:var(--code);color:var(--codeink);border:0;padding:8px 10px;font:16px/1.5 "JetBrains Mono",monospace;border-radius:0}
+.carga{margin:0 0 10px;background:var(--card);border:3px solid var(--gold);padding:8px 12px}
+.carga p{margin:0 0 6px;font-weight:700}
+.carga .barra{background:var(--line)}
+.filtro{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .saida{background:#0d0a08;color:#d9f2d0;font:15px/1.5 "JetBrains Mono",monospace;min-height:90px;max-height:260px;overflow:auto;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;border:3px solid #000}
 .saida .vazio{color:#9a8573}
 .saida .erro{color:#ff9b85}
@@ -306,6 +315,31 @@ body[data-modo=licao] .so-licao,body[data-modo=desafio] .so-desafio,body[data-mo
 .parada.jogo .etapa{color:var(--teal)}
 .parada.agora{box-shadow:6px 6px 0 var(--gold)}
 .mini-barra{height:10px;background:var(--line);margin:4px 0 6px}
+/* os cartões dos cursos (INÍCIO e TRILHA) */
+.cursos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin:0 0 8px}
+.curso{background:var(--card);border:3px solid var(--ink);padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.curso .etapa{font:700 14px "Pixelify Sans",monospace;color:var(--red)}
+.curso h3{font-size:clamp(24px,3vw,30px)}
+.curso p{margin:0;font-size:15px}
+.curso .sub{font-weight:800;color:var(--teal);font-size:16px}
+.curso .quanto{font-size:14px;color:var(--soft);font-weight:700;margin-top:4px}
+.curso .linha-bt{margin-top:auto;padding-top:8px}
+.curso.agora{box-shadow:6px 6px 0 var(--gold)}
+.curso.jogo{border-color:var(--tealbg);box-shadow:6px 6px 0 var(--tealbg)}
+.curso.jogo .etapa{color:var(--teal)}
+.curso.breve{border-style:dashed;border-color:var(--line);background:transparent}
+.curso.breve .etapa{color:var(--soft)}
+.curso.breve h3,.curso.breve p{color:var(--soft)}
+.curso .bt[disabled]{opacity:.6;cursor:not-allowed;align-self:flex-start;margin-top:auto}
+.curso-partes{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.curso-partes a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+.curso-partes small{font:700 14px "Pixelify Sans",monospace;color:var(--soft);white-space:nowrap}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.migalha a{color:inherit}
+/* JavaScript e Python lado a lado */
+.lado-a-lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:8px;margin:0 0 14px}
+.lado-a-lado pre{margin:0;font-size:12.5px;padding:10px 8px 10px 10px;border-left-width:4px}
+.etiq-ling{font:700 15px "Pixelify Sans",monospace;color:var(--red);margin:0 0 4px}
 .mini-barra i{display:block;height:100%;background:var(--ok)}
 .extras{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .extras a{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:12px 14px;background:var(--card);border:3px solid var(--line);color:var(--ink);text-decoration:none;font-weight:400}

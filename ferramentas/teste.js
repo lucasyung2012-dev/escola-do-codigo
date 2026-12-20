@@ -1,4 +1,4 @@
-// Teste completo da Escola do Código (site). Uso: node teste.js http://localhost:5390/ pasta-dos-prints
+// Teste completo da Escola do Código (site), com o curso de Python. Uso: node teste.js http://localhost:5390/ pasta-dos-prints
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://localhost:5390/';
 const PRINTS = process.argv[3];
@@ -14,6 +14,17 @@ async function novaPagina(b, w, h, sw = 'block'){
 }
 const ir = async (p, hash) => { await p.evaluate(h => { location.hash = h; }, hash); await p.waitForTimeout(150); };
 const fecharRevisao = async p => { if (await p.isVisible('#revFundo')) await p.click('#revCaixa [data-rev="fechar"] >> nth=0'); };
+const fecharRevisaoJs = p => p.evaluate(() => { if (!document.getElementById('revFundo').hidden) document.querySelector('#revCaixa [data-rev="fechar"]').click(); });
+/* roda o código que está no editor e espera o Python terminar (o RODAR fica livre e o PARAR some) */
+const rodarPy = async (p, code, espera = 20000) => {
+  if (code !== undefined) await p.evaluate(c => { const t = document.getElementById('codigo'); t.value = c; t.dispatchEvent(new Event('input')); }, code);
+  await p.evaluate(() => { document.getElementById('saida').textContent = ''; document.getElementById('rodar').click(); });
+  await p.waitForFunction(() => { const s = document.getElementById('saida').textContent; return s && !/Carregando o Python/.test(s) && document.getElementById('bparar').hidden; }, null, { timeout: espera }).catch(() => {});
+  await p.waitForTimeout(100);
+  return (await p.textContent('#saida')) || '';
+};
+/* a cor de um pixel da tela 16x16 */
+const corPixel = (p, x, y) => p.evaluate(([x, y]) => Array.from(document.getElementById('cv').getContext('2d').getImageData(x, y, 1, 1).data).slice(0, 3).join(','), [x, y]);
 const semRolagem = async (p, nome) => { const d = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(d <= 0, `sem rolagem lateral: ${nome} (${d})`); };
 
 (async () => {
@@ -88,12 +99,124 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
     await ctx.close();
   }
 
+  /* ============ P. o curso de Python ============ */
+  {
+    const { ctx, p } = await novaPagina(b, 1280, 800);
+    await p.goto(BASE + '#py-1');
+    const n = await p.evaluate(() => LP.length);
+    ok(n >= 30, `${n} lições de Python`);
+    ok(await p.evaluate(() => PARTES_PY.length === 3 && PARTES_PY[2].ate === LP.length - 1), '3 partes de Python');
+    for (let i = 1; i <= n; i++) {
+      await ir(p, '#py-' + i); await fecharRevisaoJs(p);
+      const tipo = await p.evaluate(k => LP[k].tipo || 'py', i - 1);
+      if (tipo === 'quiz') await p.evaluate(k => { LP[k].q.forEach((q, j) => { const r = document.querySelector(`#quiz input[name="q${j}"][value="${q.c}"]`); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }); document.querySelector('#quiz .conf').click(); }, i - 1);
+      else await p.evaluate(() => { document.getElementById('bresp').click(); document.getElementById('usar').click(); });
+      try { await p.waitForSelector('#aviso.aviso.ok', { timeout: 25000 }); } catch (e) {}
+      const t = (await p.textContent('#aviso')) || '';
+      ok(/Desafio cumprido/.test(t), `Python ${i} (${tipo}): ${t.slice(0, 40) || (await p.textContent('#saida')).slice(0, 160)}`);
+    }
+    await p.waitForTimeout(2000); await fecharRevisaoJs(p);
+    ok(await p.evaluate(n => JSON.parse(localStorage.getItem('escola-python-v1')).feitos.length === n, n), 'progresso do Python guardado em escola-python-v1');
+    // o código inicial de uma lição não passa sozinho
+    await ir(p, '#py-1'); await p.evaluate(() => document.getElementById('bzerar').click());
+    await rodarPy(p);
+    ok(!/Desafio cumprido/.test(await p.textContent('#aviso')), 'Python: o código inicial não cumpre o desafio');
+
+    // erros do Python em português, com a linha
+    await ir(p, '#py-3');
+    const erros = [
+      ['NameError', 'print(vidaa)', /linha 1: não conheço "vidaa"/],
+      ['SyntaxError', 'x = 1\nprint("oi"', /linha 2: faltou fechar/],
+      ['IndentationError', 'if True:\nprint(1)', /linha 2: faltou o recuo/],
+      ['TypeError', 'vida = 80\nprint("Vida: " + vida)', /linha 2: não dá para juntar texto/],
+      ['ZeroDivisionError', 'x = 0\nprint(10 / x)', /linha 2: divisão por zero/],
+      ['IndexError', 'l = [1, 2]\nprint(l[5])', /linha 2: essa posição não existe/],
+      ['KeyError', 'g = {"vida": 1}\nprint(g["escudo"])', /linha 2: a chave 'escudo' não existe/],
+      ['ValueError', 'm = int("abc")', /linha 1: int\(\) não conseguiu/],
+      ['AttributeError', 'l = []\nl.push(1)', /linha 2: uma lista não tem "push"\. Em Python é append/],
+      ['erro dentro de função', 'def f():\n    return 1 / 0\n\nf()', /linha 2: divisão por zero/],
+      ['true minúsculo', 'x = true', /Em Python é com letra maiúscula/],
+    ];
+    for (const [nome, code, re] of erros) {
+      const s = await rodarPy(p, code);
+      const e = (await p.textContent('#saida .erro').catch(() => '')) || '';
+      ok(re.test(e), `erro em português: ${nome} (${(e || s).slice(0, 90)})`);
+    }
+    // input com a caixa ENTRADAS
+    await ir(p, '#py-6');
+    ok(await p.isVisible('#caixaEntradas'), 'input: a caixa ENTRADAS aparece');
+    await p.fill('#entradas', 'Ana\n7');
+    await p.evaluate(() => { document.getElementById('bresp').click(); });
+    const resp6 = await p.evaluate(() => LP[5].r);
+    let s = await rodarPy(p, resp6);
+    ok(/Ana tem 7 moedas/.test(s) && /Depois da luta: 17 moedas/.test(s), 'input: lê as ENTRADAS na ordem');
+    ok(/Desafio cumprido/.test(await p.textContent('#aviso')), 'input: desafio com outras entradas');
+    await p.fill('#entradas', '');
+    s = await rodarPy(p, resp6);
+    ok(/ENTRADAS não tem mais linhas/.test(s), 'input sem entradas avisa em português');
+    await p.fill('#entradas', 'Ana\n7');
+    ok(await p.evaluate(() => JSON.parse(localStorage.getItem('escola-python-v1')).ent[5] === 'Ana\n7'), 'as ENTRADAS ficam guardadas na lição');
+    // laço infinito: PARAR termina o Worker e a página continua respondendo
+    await ir(p, '#py-10');
+    await p.evaluate(() => { const t = document.getElementById('codigo'); t.value = 'n = 0\nwhile True:\n    n = n + 1'; t.dispatchEvent(new Event('input')); document.getElementById('rodar').click(); });
+    await p.waitForTimeout(1500);
+    ok(await p.isVisible('#bparar'), 'laço infinito: o botão PARAR aparece');
+    const t0 = Date.now(); await p.evaluate(() => 1 + 1); ok(Date.now() - t0 < 500, 'laço infinito: a página continua respondendo');
+    await p.click('#bparar');
+    ok(/Você parou o código/.test(await p.textContent('#saida')), 'PARAR para o código');
+    s = await rodarPy(p, 'print("de novo")');
+    ok(/de novo/.test(s), 'depois do PARAR, o Python roda de novo');
+    // tempo limite (sem apertar PARAR)
+    s = await rodarPy(p, 'x = 0\nwhile x < 1:\n    pass', 20000);
+    ok(/mais de 10 segundos/.test(s), 'laço infinito: o tempo limite para sozinho');
+    // tela de pixels
+    await ir(p, '#py-28');
+    await rodarPy(p, await p.evaluate(() => LP[27].r));
+    ok(await corPixel(p, 0, 15) === '160,82,45' && await corPixel(p, 7, 13) === '255,0,0', 'tela de pixels em Python desenha (chão sienna e gladiador vermelho)');
+    // mini jogo: as setas mexem o herói
+    await ir(p, '#py-31');
+    await p.evaluate(() => { document.getElementById('bresp').click(); document.getElementById('usar').click(); });
+    await p.waitForSelector('#bparar:not([hidden])', { timeout: 20000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const antes = await corPixel(p, 7, 7);
+    await p.click('#setas button[data-k="direita"]'); await p.waitForTimeout(400);
+    ok(antes === '255,0,0' && await corPixel(p, 8, 7) === '255,0,0', 'mini jogo em Python: a seta move o herói');
+    await p.click('#bparar');
+    ok(await p.isHidden('#bparar'), 'PARAR para o jogo');
+    // revisão com perguntas de Python
+    await p.evaluate(() => { localStorage.setItem('escola-codigo-v1', JSON.stringify({ atual: 0, feitos: [], cod: {}, quiz: {} })); localStorage.setItem('escola-revisao-v1', JSON.stringify({ base: 0, visita: Date.now(), pend: null, hist: {} })); });
+    await p.goto(BASE + '#inicio'); await p.reload(); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => RP.length >= 20), 'revisão: pelo menos 20 perguntas de Python');
+    await p.click('nav.menu [data-brev]');
+    await p.waitForSelector('#revFundo:not([hidden])');
+    const legs = await p.$$eval('#revCaixa .rq legend small', a => a.map(x => x.textContent));
+    ok(legs.length === 3 && legs.every(t => /Python, lição/.test(t)), 'revisão: perguntas de Python das lições feitas (' + legs.join(' ') + ')');
+    for (let k = 0; k < 3; k++) await p.click(`#revCaixa input[data-k="${k}"] >> nth=0`);
+    ok(/Você acertou \d de 3/.test(await p.textContent('#revCaixa')), 'revisão de Python respondida');
+    await p.keyboard.press('Escape');
+    // início e progresso mostram o Python
+    await ir(p, '#inicio');
+    ok(/Python · lição|SIGA NO|TUDO FEITO|CURSOS COMPLETOS|COMEÇAR/.test(await p.textContent('#vInicio .continuar')), 'início: continuar de onde parei');
+    await ir(p, '#progresso');
+    ok(new RegExp(`${n}/${n}`).test(await p.textContent('#vProgresso .num-grande')) && /Curso de Python, por parte/.test(await p.textContent('#vProgresso')), 'progresso por curso, com o Python');
+    await ctx.close();
+  }
+
   /* ============ 4. visitas, desafios, caderno, glossário, rotas (celular) ============ */
   {
     const { ctx, p } = await novaPagina(b, 390, 844);
     await p.goto(BASE);
-    ok(await p.isVisible('#vInicio .mapa'), 'início mostra o mapa do curso');
-    ok((await p.$$('#vInicio .parada')).length === 5, 'mapa com Parte 1 a 4 e Código do jogo');
+    ok(await p.isVisible('#vInicio .cursos'), 'início mostra o mapa dos cursos');
+    ok((await p.$$('#vInicio .curso')).length === 5, 'mapa com 4 cursos (2 em breve) e o Código do jogo');
+    ok((await p.$$('#vInicio .curso.breve button[disabled]')).length === 2, 'Outras linguagens e Programar com IA: em breve, desabilitados');
+    ok(/Python/.test(await p.textContent('#vInicio .cursos')), 'início: o curso de Python aparece');
+    ok(await p.evaluate(() => [...document.querySelectorAll('nav.menu > ul > li')].filter(li => getComputedStyle(li).display !== 'none').length) === 5, 'celular: a barra de baixo tem 5 itens');
+    await ir(p, '#trilha');
+    ok((await p.$$('#vTrilha .curso')).length === 5, 'trilha mostra os cursos');
+    await p.click('#vTrilha a[href="#curso-py"]'); await p.waitForTimeout(150);
+    ok((await p.$$('#vCurso .licoes-lista li')).length === await p.evaluate(() => LP.length) && /Python/.test(await p.textContent('#vCurso h1')), 'curso de Python: as lições');
+    await ir(p, '#py-parte-2'); ok(await p.isVisible('#bloco-py-parte-2'), 'rota #py-parte-2');
+    await ir(p, '#curso-js'); ok((await p.$$('#vCurso .licoes-lista li')).length === 50, 'curso de JavaScript: as 50 lições');
     for (let i = 1; i <= 16; i++) {
       await ir(p, '#visita-' + i);
       const t = await p.textContent('#vjIntro h2');
@@ -134,7 +257,29 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
       try { await p.waitForSelector('#aviso.aviso.ok', { timeout: 15000 }); } catch (e) {}
       ok(/Desafio livre cumprido/.test(await p.textContent('#aviso')), `desafio livre ${id}`);
     }
+    const solPy = {
+      'py-tabuada': 'for i in range(1, 11):\n    print(f"7 x {i} = {7 * i}")',
+      'py-parimpar': 'def par_ou_impar(n):\n    return "par" if n % 2 == 0 else "ímpar"',
+      'py-maior': 'def maior_da_lista(lista):\n    m = lista[0]\n    for n in lista:\n        if n > m:\n            m = n\n    return m',
+      'py-xadrez': 'for y in range(16):\n    for x in range(16):\n        pixel(x, y, "white" if (x + y) % 2 == 0 else "black")',
+      'py-ranking': 'def ranking(gs):\n    o = sorted(gs, key=lambda g: (-g["vitorias"], g["nome"]))\n    return [f"{i}. {g[\'nome\']} ({g[\'vitorias\']})" for i, g in enumerate(o, 1)]',
+      'py-arena': 'class Arena:\n    def __init__(self):\n        self.vidas = {}\n    def entrar(self, nome, vida):\n        self.vidas[nome] = vida\n    def golpe(self, nome, dano):\n        self.vidas[nome] = max(0, self.vidas[nome] - dano)\n    def de_pe(self):\n        return [n for n, v in self.vidas.items() if v > 0]\n    def vencedor(self):\n        v = self.de_pe()\n        return v[0] if len(v) == 1 else None'
+    };
+    ok(await p.evaluate(() => { const py = D.filter(d => d.lang === 'py'); return [1, 2, 3].every(n => py.filter(d => d.nivel === n).length >= 2); }), 'desafios de Python: 2 fáceis, 2 médios e 2 difíceis');
+    for (const [id, code] of Object.entries(solPy)) {
+      await ir(p, '#desafio-' + id);
+      await p.fill('#codigo', code);
+      await p.click('#rodar');
+      try { await p.waitForSelector('#aviso.aviso.ok', { timeout: 25000 }); } catch (e) {}
+      ok(/Desafio livre cumprido/.test(await p.textContent('#aviso')), `desafio livre de Python ${id}: ${(await p.textContent('#saida')).slice(0, 80)}`);
+    }
     await ir(p, '#desafios');
+    await p.click('#texto [data-filtro="py"]');
+    const soPy = await p.$$eval('#texto .dlista button', a => a.map(b => b.dataset.d));
+    ok(soPy.length === 6 && soPy.every(d => d.startsWith('py-')), 'desafios: filtro PYTHON mostra só os de Python');
+    await p.click('#texto [data-filtro="js"]');
+    ok((await p.$$eval('#texto .dlista button', a => a.map(b => b.dataset.d))).every(d => !d.startsWith('py-')), 'desafios: filtro JAVASCRIPT');
+    await p.click('#texto [data-filtro="todas"]');
     await p.click('#texto .dlista button[data-d="maior"]');
     await p.waitForTimeout(150);
     ok(p.url().endsWith('#desafio-maior') && /O maior da lista/.test(await p.textContent('#texto h2')), 'lista de desafios abre outro desafio');
@@ -152,6 +297,23 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
     ok((await p.inputValue('#codigo')).includes('guardado no caderno'), 'caderno: abrir o código guardado');
     await p.click('#rodar'); await p.waitForTimeout(300);
     ok(/guardado no caderno/.test(await p.textContent('#saida')), 'caderno: rodar');
+    // caderno: código novo em Python
+    await p.click('#bnovoPy');
+    ok(await p.isVisible('#caixaEntradas') === false && /Python/.test(await p.textContent('#rotulo')), 'caderno: NOVO EM PYTHON');
+    await p.fill('#codigo', 'nome = input()\nprint(f"python no caderno, {nome}")\npixel(2, 2, "red")');
+    ok(await p.isVisible('#caixaEntradas'), 'caderno Python: a caixa ENTRADAS aparece quando o código usa input');
+    await p.fill('#entradas', 'Lucas');
+    await p.click('#bsalvarC');
+    ok(/Salvo no caderno/.test(await p.textContent('#estadoC')), 'caderno Python: salvar');
+    await p.reload(); await p.waitForTimeout(300);
+    await p.click('#texto .clista .abrirC >> nth=0');
+    ok(/Python/.test(await p.textContent('#texto .clista .abrirC >> nth=0')) && (await p.inputValue('#codigo')).includes('python no caderno'), 'caderno Python: abrir o código guardado');
+    await p.fill('#entradas', 'Lucas');
+    const sc = await rodarPy(p);
+    ok(/python no caderno, Lucas/.test(sc) && await corPixel(p, 2, 2) === '255,0,0', 'caderno Python: rodar (saída e tela)');
+    // guardar uma lição de Python no caderno
+    await ir(p, '#py-3'); await p.click('#bguardar');
+    ok(/Python, lição 3/.test(await p.textContent('#extra')), 'GUARDAR NO CADERNO numa lição de Python');
     // guardar uma lição no caderno e abrir
     await ir(p, '#licao-2');
     await p.click('#bguardar');
@@ -162,7 +324,9 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
     await ir(p, '#glossario');
     const total = await p.$$eval('#glosGrupos .termo', a => a.length);
     ok(total >= 80, `glossário com ${total} termos`);
-    ok((await p.$$('#glosGrupos .glos-grupo')).length === 11, 'glossário com 11 assuntos');
+    ok((await p.$$('#glosGrupos .glos-grupo')).length === 12, 'glossário com 12 assuntos (um é Python)');
+    ok((await p.$$('#gg-python .termo')).length >= 25, 'glossário: pelo menos 25 termos de Python');
+    ok((await p.$$eval('#gg-python .termo', a => a.filter(t => t.querySelector('pre') && t.querySelector('a[href^="#py-"]')).length)) >= 25, 'glossário: termos de Python com exemplo e link para a lição');
     await p.fill('#glosBusca', 'commit');
     const vis = await p.$$eval('#glosGrupos .termo:not([hidden]) h3', a => a.map(x => x.textContent));
     ok(vis.length >= 1 && vis.some(t => /commit/.test(t)), 'busca "commit": ' + vis.join(', '));
@@ -186,6 +350,10 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
     await p.goBack(); await p.waitForTimeout(200);
     ok(await p.isVisible('#vTrilha') && !(await p.isVisible('#vLab')), 'voltar: trilha');
     await ir(p, '#parte-3'); ok(await p.isVisible('#bloco-parte-3'), 'rota #parte-3');
+    await p.goto(BASE + '#py-12'); await p.waitForTimeout(300);
+    ok(/LIÇÃO 12 DE/.test(await p.textContent('#texto .num')) && /PYTHON/.test(await p.textContent('#texto .num')), 'link #py-12 abre a lição de Python');
+    await p.click('#prox'); await p.waitForTimeout(150);
+    ok(p.url().endsWith('#py-13'), 'PRÓXIMA LIÇÃO no Python vai para #py-13');
     await p.goto(BASE + '#licao-44'); await p.waitForTimeout(300);
     ok(/LIÇÃO 44 DE 50/.test(await p.textContent('#texto .num')), 'link antigo #licao-44 abre direto');
     await ir(p, '#qualquer-coisa'); ok(await p.isVisible('#vInicio'), 'endereço desconhecido vai para o início');
@@ -197,7 +365,7 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
     ok(await p.isVisible('#vProgresso') && await p.isHidden('#folhaMais'), 'MAIS > PROGRESSO');
 
     // nada fica escondido atrás da barra de baixo e a REVISÃO não cobre texto
-    for (const h of ['#inicio', '#licao-12', '#glossario', '#visita-3', '#progresso']) {
+    for (const h of ['#inicio', '#licao-12', '#py-6', '#glossario', '#visita-3', '#progresso']) {
       await ir(p, h);
       await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await p.waitForTimeout(100);
@@ -217,7 +385,7 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
   for (const [w, h] of [[375, 812], [390, 844], [768, 1024], [1280, 800], [1440, 900]]) {
     const { ctx, p } = await novaPagina(b, w, h);
     await p.goto(BASE);
-    for (const r of ['#inicio', '#trilha', '#licao-1', '#licao-11', '#licao-24', '#licao-36', '#licao-41', '#jogo', '#visita-1', '#visita-8', '#visita-16', '#desafios', '#caderno', '#glossario', '#progresso']) {
+    for (const r of ['#inicio', '#trilha', '#curso-js', '#curso-py', '#licao-1', '#licao-11', '#licao-24', '#licao-36', '#licao-41', '#py-1', '#py-6', '#py-28', '#py-31', '#py-33', '#jogo', '#visita-1', '#visita-8', '#visita-16', '#desafios', '#caderno', '#glossario', '#progresso']) {
       await ir(p, r); await semRolagem(p, `${w} ${r}`);
     }
     // botões com pelo menos 44px
@@ -245,6 +413,15 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
     await p.fill('#glosBusca', 'bug'); await p.waitForTimeout(100);
     await p.screenshot({ path: PRINTS + '/390-glossario-busca.png' });
     await ir(p, '#trilha'); await p.screenshot({ path: PRINTS + '/390-trilha.png' });
+    await p.screenshot({ path: PRINTS + '/390-trilha-inteira.png', fullPage: true });
+    await ir(p, '#py-14'); await fecharRevisaoJs(p);
+    await p.evaluate(() => { document.getElementById('bresp').click(); document.getElementById('usar').click(); });
+    try { await p.waitForSelector('#aviso.aviso.ok', { timeout: 25000 }); } catch (e) {}
+    await p.evaluate(() => document.getElementById('saida').scrollIntoView({ block: 'center' }));
+    await p.screenshot({ path: PRINTS + '/390-python-licao.png' });
+    await p.screenshot({ path: PRINTS + '/390-python-licao-inteira.png', fullPage: true });
+    await ir(p, '#py-6'); await p.evaluate(() => document.getElementById('caixaEntradas').scrollIntoView({ block: 'center' }));
+    await p.screenshot({ path: PRINTS + '/390-python-input.png' });
     await ir(p, '#jogo'); await p.click('#bMais'); await p.screenshot({ path: PRINTS + '/390-mais.png' });
     await ctx.close();
     const d = await novaPagina(b, 1280, 800);
@@ -257,6 +434,14 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
     await ir(d.p, '#progresso'); await d.p.screenshot({ path: PRINTS + '/1280-progresso.png', fullPage: true });
     await ir(d.p, '#licao-36'); await d.p.click('#rodar'); await d.p.waitForTimeout(1500);
     await d.p.screenshot({ path: PRINTS + '/1280-licao-3d.png' });
+    await ir(d.p, '#trilha'); await d.p.screenshot({ path: PRINTS + '/1280-trilha.png', fullPage: true });
+    await ir(d.p, '#curso-py'); await d.p.screenshot({ path: PRINTS + '/1280-curso-python.png' });
+    await ir(d.p, '#py-29'); await fecharRevisaoJs(d.p);
+    await d.p.evaluate(() => { document.getElementById('bresp').click(); document.getElementById('usar').click(); });
+    try { await d.p.waitForSelector('#aviso.aviso.ok', { timeout: 25000 }); } catch (e) {}
+    await d.p.evaluate(() => { document.getElementById('extra').innerHTML = ''; window.scrollTo(0, document.querySelector('.licao').offsetTop - 10); });
+    await d.p.screenshot({ path: PRINTS + '/1280-python-tela.png' });
+    await ir(d.p, '#py-33'); await d.p.screenshot({ path: PRINTS + '/1280-python-js-x-py.png' });
     await d.ctx.close();
   }
 
@@ -268,9 +453,15 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
     ok(reg, 'service worker registrado e ativo');
     await p.reload(); await p.waitForTimeout(500);
     ok(await p.evaluate(() => !!navigator.serviceWorker.controller), 'service worker controla a página');
+    // primeira lição de Python com internet: o Python fica guardado
+    await ir(p, '#py-1'); await fecharRevisaoJs(p);
+    const s1 = await rodarPy(p, undefined, 30000);
+    ok(/Olá, Roma!/.test(s1), 'Python roda na primeira visita (baixou o Pyodide)');
+    await ir(p, '#inicio');
+    ok(await p.evaluate(async () => (await caches.keys()).some(k => k.startsWith('escola-pyodide'))), 'o service worker guardou o Python numa gaveta própria');
     await ctx.setOffline(true);
     await p.reload(); await p.waitForTimeout(800);
-    ok(await p.isVisible('#vInicio .mapa'), 'offline: a página abre depois de recarregar');
+    ok(await p.isVisible('#vInicio .cursos'), 'offline: a página abre depois de recarregar');
     await ir(p, '#licao-37'); await fecharRevisao(p);
     await p.evaluate(() => { document.getElementById('bresp').click(); document.getElementById('usar').click(); });
     try { await p.waitForSelector('#aviso.aviso.ok', { timeout: 15000 }); } catch (e) {}
@@ -279,6 +470,11 @@ const semRolagem = async (p, nome) => { const d = await p.evaluate(() => documen
     await p.evaluate(() => { document.getElementById('bresp').click(); document.getElementById('usar').click(); });
     try { await p.waitForSelector('#aviso.aviso.ok', { timeout: 15000 }); } catch (e) {}
     ok(/Desafio cumprido/.test(await p.textContent('#aviso')), 'offline: lição React roda com React e Babel guardados');
+    await p.reload(); await p.waitForTimeout(800);
+    await ir(p, '#py-12'); await fecharRevisaoJs(p);
+    await p.evaluate(() => { document.getElementById('bresp').click(); document.getElementById('usar').click(); });
+    try { await p.waitForSelector('#aviso.aviso.ok', { timeout: 30000 }); } catch (e) {}
+    ok(/Desafio cumprido/.test(await p.textContent('#aviso')), 'offline: lição de Python roda com o Pyodide guardado (' + (await p.textContent('#saida')).slice(0, 60) + ')');
     await ctx.close();
   }
 

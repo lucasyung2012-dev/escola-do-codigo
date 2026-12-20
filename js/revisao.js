@@ -1,15 +1,22 @@
 /* Escola do Código: a revisão de surpresa (três perguntas sobre lições já feitas). */
 /* ---------- revisão de surpresa ---------- */
+/* as perguntas vêm das lições feitas dos dois cursos: JavaScript (R) e Python (RP) */
 const feitosValidos = () => S.feitos.filter(i => i >= 0 && i < L.length);
-const perguntaPor = id => R.find(q => q.id === id);
+const feitosPy = () => SP.feitos.filter(i => i >= 0 && i < LP.length);
+const totalFeitos = () => feitosValidos().length + feitosPy().length;
+RP.forEach((q, k) => { q.py = true; q.id = "py" + q.l + "-" + RP.slice(0, k).filter(z => z.l === q.l).length; });
+const TODAS_PERGUNTAS = R.concat(RP);
+const perguntaPor = id => TODAS_PERGUNTAS.find(q => q.id === id);
+const nomeLicaoRev = q => q.py ? "Python, lição " + (q.l + 1) : "lição " + (q.l + 1);
 function embaralhar(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function sortearRevisao(){
-  const f = new Set(feitosValidos()), cand = R.filter(q => f.has(q.l));
+  const f = new Set(feitosValidos()), fp = new Set(feitosPy()), cand = R.filter(q => f.has(q.l)).concat(RP.filter(q => fp.has(q.l)));
   if (!cand.length) return null;
   const peso = q => { const h = SR.hist[q.id]; return (h ? h.n * 2 - h.e * 3 : -1) + Math.random() * 2; };
   const ord = cand.map(q => [peso(q), q]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
   const lista = [], lic = new Set();
-  for (const q of ord) { if (lista.length === 3) break; if (!lic.has(q.l)) { lista.push(q); lic.add(q.l); } }
+  const chaveLic = q => (q.py ? "p" : "j") + q.l;
+  for (const q of ord) { if (lista.length === 3) break; if (!lic.has(chaveLic(q))) { lista.push(q); lic.add(chaveLic(q)); } }
   for (const q of ord) { if (lista.length === 3) break; if (!lista.includes(q)) lista.push(q); }
   return {itens: lista.map(q => ({id: q.id, ord: embaralhar(q.o.map((_, j) => j)), r: null}))};
 }
@@ -41,8 +48,8 @@ function desenharRevisao(){
     SR.pend.itens.forEach((it, k) => {
       const q = perguntaPor(it.id), resp = it.r !== null && it.r !== undefined;
       if (resp && it.r === q.c) certas++;
-      h += `<fieldset class="rq"><legend>${k + 1}. ${q.p} <small>(lição ${q.l + 1})</small></legend>${it.ord.map(j => `<label><input type="radio" name="rv${k}" value="${j}" data-k="${k}" ${resp ? "disabled" : ""} ${it.r === j ? "checked" : ""}><span>${q.o[j]}</span></label>`).join("")}`;
-      if (resp) h += it.r === q.c ? `<p class="fb certo">Certo! ${q.e}</p>` : `<p class="fb errado">Não era essa. A certa é: ${q.o[q.c]}. ${q.e}</p><button class="bt peq" data-rev="licao" data-l="${q.l}">REABRIR A LIÇÃO ${q.l + 1}</button>`;
+      h += `<fieldset class="rq"><legend>${k + 1}. ${q.p} <small>(${nomeLicaoRev(q)})</small></legend>${it.ord.map(j => `<label><input type="radio" name="rv${k}" value="${j}" data-k="${k}" ${resp ? "disabled" : ""} ${it.r === j ? "checked" : ""}><span>${q.o[j]}</span></label>`).join("")}`;
+      if (resp) h += it.r === q.c ? `<p class="fb certo">Certo! ${q.e}</p>` : `<p class="fb errado">Não era essa. A certa é: ${q.o[q.c]}. ${q.e}</p><button class="bt peq" data-rev="licao" data-l="${q.l}" data-py="${q.py ? 1 : ""}">REABRIR A ${nomeLicaoRev(q).toUpperCase().replace("PYTHON, LIÇÃO", "LIÇÃO DE PYTHON")}</button>`;
       h += `</fieldset>`;
     });
     const falta = faltamResp();
@@ -72,13 +79,13 @@ $("revCaixa").addEventListener("click", e => {
   const a = b.dataset.rev;
   if (a === "fechar") fecharRevisao();
   else if (a === "mais") { SR.pend = sortearRevisao(); gravar(KR, SR); marcaRevisao(); motivoRev = "Mais três perguntas sobre lições que você já fez."; desenharRevisao(); const t = $("revTit"); if (t) t.focus(); }
-  else if (a === "licao") { const l = +b.dataset.l; fecharRevisao(); irPara("#licao-" + (l + 1)); }
+  else if (a === "licao") { const l = +b.dataset.l; fecharRevisao(); irPara((b.dataset.py ? "#py-" : "#licao-") + (l + 1)); }
 });
 $("revFundo").addEventListener("click", e => { if (e.target === $("revFundo")) fecharRevisao(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("revFundo").hidden) { e.preventDefault(); fecharRevisao(); } }, true);
 for (const b of document.querySelectorAll("[data-brev]")) b.onclick = () => abrirRevisao(faltamResp() ? "As perguntas que ficaram para depois:" : "Três perguntas rápidas sobre lições que você já fez.");
 function checarRevisao(){
-  const n = feitosValidos().length;
+  const n = totalFeitos();
   if (SR.base === null || SR.base > n) SR.base = n - 1;
   if (n - SR.base < 3) { gravar(KR, SR); return; }
   SR.base = n;
@@ -89,7 +96,7 @@ function checarRevisao(){
 
 /* contar a visita (para a revisão de quem volta depois de uns dias) */
 function iniciarRevisao(){
-  const n = feitosValidos().length, agora = Date.now(), DIAS = 2 * 24 * 3600 * 1000;
+  const n = totalFeitos(), agora = Date.now(), DIAS = 2 * 24 * 3600 * 1000;
   if (SR.base === null) SR.base = n;
   const voltou = SR.visita && agora - SR.visita > DIAS && n >= 3;
   SR.visita = agora;

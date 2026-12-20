@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Escola do Código</title>
-<meta name="description" content="Escola do Código: aprender a ler, escrever e revisar código do zero, em português, com 50 lições, desafios, glossário e visitas ao código de verdade do jogo Coliseu das IAs.">
+<meta name="description" content="Escola do Código: aprender a ler, escrever e revisar código do zero, em português, com cursos de JavaScript e de Python, desafios, glossário e visitas ao código de verdade do jogo Coliseu das IAs.">
 <meta name="theme-color" content="#8f2a1a" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#5e1d12" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -21,11 +21,13 @@
 <link rel="stylesheet" href="estilo.css">
 <script defer src="js/util.js"></script>
 <script defer src="js/dados-licoes.js"></script>
+<script defer src="js/dados-python.js"></script>
 <script defer src="js/dados-desafios.js"></script>
 <script defer src="js/dados-revisao.js"></script>
 <script defer src="js/dados-visitas.js"></script>
 <script defer src="js/dados-glossario.js"></script>
 <script defer src="js/motor.js"></script>
+<script defer src="js/motor-python.js"></script>
 <script defer src="js/revisao.js"></script>
 <script defer src="js/visitas.js"></script>
 <script defer src="js/paginas.js"></script>
@@ -72,8 +74,11 @@
   <!-- INÍCIO: o mapa do curso (montado por paginas.js) -->
   <section id="vInicio" data-view="inicio" hidden></section>
 
-  <!-- TRILHA: as 4 partes e as 50 lições (montado por paginas.js) -->
+  <!-- TRILHA: os cursos (montado por paginas.js) -->
   <section id="vTrilha" data-view="trilha" hidden></section>
+
+  <!-- CURSO: as partes e as lições de um curso (JavaScript ou Python) -->
+  <section id="vCurso" data-view="curso" hidden></section>
 
   <!-- LIÇÃO, DESAFIO LIVRE e CADERNO: o mesmo laboratório (motor.js) -->
   <section id="vLab" data-view="lab" hidden>
@@ -95,13 +100,23 @@
             </div>
             <div class="botoes">
               <button class="rodar" id="rodar">RODAR</button>
-              <button id="bdica" class="so-licao">DICA</button>
-              <button id="bresp" class="so-licao">VER RESPOSTA</button>
-              <button id="bzerar" class="so-licao">COMEÇAR DE NOVO</button>
+              <button class="parar" id="bparar" hidden>PARAR</button>
+              <button id="bdica" class="so-licao so-py">DICA</button>
+              <button id="bresp" class="so-licao so-py">VER RESPOSTA</button>
+              <button id="bzerar" class="so-licao so-py">COMEÇAR DE NOVO</button>
               <button id="bterminei" class="so-desafio" hidden>EU TERMINEI</button>
               <button id="bsalvarC" class="so-caderno">SALVAR</button>
-              <button id="bnovoC" class="so-caderno">NOVO</button>
-              <button id="bguardar" class="so-licao so-desafio">GUARDAR NO CADERNO</button>
+              <button id="bnovoC" class="so-caderno">NOVO EM JAVASCRIPT</button>
+              <button id="bnovoPy" class="so-caderno">NOVO EM PYTHON</button>
+              <button id="bguardar" class="so-licao so-py so-desafio">GUARDAR NO CADERNO</button>
+            </div>
+            <div class="entradas" id="caixaEntradas" hidden>
+              <label for="entradas">ENTRADAS para o <code>input()</code>: uma por linha. Escreva aqui antes de apertar RODAR. Cada <code>input()</code> pega a próxima linha.</label>
+              <textarea id="entradas" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+            </div>
+            <div class="carga" id="pyCarga" hidden role="status">
+              <p>Carregando o Python (só na primeira vez)... <b id="pyCargaN">0%</b></p>
+              <div class="barra" aria-hidden="true"><i id="pyCargaBarra"></i></div>
             </div>
             <div class="saida" id="saida" role="log"><span class="vazio">Aperte RODAR para ver o que o código faz.</span></div>
             <div id="caixaPrevia" hidden>

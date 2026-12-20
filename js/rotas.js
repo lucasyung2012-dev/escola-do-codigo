@@ -1,8 +1,11 @@
 /* Escola do Código: os endereços (#trilha, #licao-12, #visita-3...), o menu e o modo sem internet.
    Endereços:
      #inicio                 o mapa do curso
-     #trilha, #parte-2       as 4 partes (e pular para uma delas)
-     #licao-12               uma lição (os links antigos continuam valendo)
+     #trilha                 os cursos
+     #curso-js, #parte-2     o curso de JavaScript e TypeScript (e pular para uma parte)
+     #curso-py, #py-parte-2  o curso de Python (e pular para uma parte)
+     #licao-12               uma lição de JavaScript (os links antigos continuam valendo)
+     #py-5                   uma lição de Python
      #desafios, #desafio-id  o desafio livre
      #caderno                o caderno
      #jogo, #visita-3        o código do jogo
@@ -31,6 +34,12 @@ function rota(){
     abrir(i);
     chave = "#licao-" + (i + 1);
   }
+  else if ((m = h.match(/^#py-(\d+)$/))) {
+    const i = Math.max(0, Math.min(LP.length - 1, +m[1] - 1));
+    mostrar("lab", "trilha", "Python, lição " + (i + 1) + ": " + LP[i].t);
+    abrirPy(i);
+    chave = "#py-" + (i + 1);
+  }
   else if ((m = h.match(/^#desafio-([\w-]+)$/)) || h === "#desafios") {
     mostrar("lab", "desafios", "Desafio livre");
     abrirDesafio(m ? m[1] : SD.atual);
@@ -45,9 +54,14 @@ function rota(){
     chave = "#visita-" + (i + 1);
   }
   else if (h === "#jogo") { Paginas.jogo(); mostrar("jogo", "jogo", "Código do jogo"); }
-  else if (h === "#trilha" || (m = h.match(/^#parte-(\d)$/))) {
-    Paginas.trilha(); mostrar("trilha", "trilha", "Trilha");
+  else if (h === "#trilha") { Paginas.trilha(); mostrar("trilha", "trilha", "Trilha"); }
+  else if (h === "#curso-js" || (m = h.match(/^#parte-(\d)$/))) {
+    Paginas.cursoJs(); mostrar("curso", "trilha", "Curso de JavaScript e TypeScript");
     if (m) { const alvo = $("bloco-parte-" + m[1]); if (alvo) { chaveAtual = h; requestAnimationFrame(() => alvo.scrollIntoView({block: "start"})); return; } }
+  }
+  else if (h === "#curso-py" || (m = h.match(/^#py-parte-(\d)$/))) {
+    Paginas.cursoPy(); mostrar("curso", "trilha", "Curso de Python");
+    if (m) { const alvo = $("bloco-py-parte-" + m[1]); if (alvo) { chaveAtual = h; requestAnimationFrame(() => alvo.scrollIntoView({block: "start"})); return; } }
   }
   else if (h === "#glossario") { Paginas.glossario(); mostrar("glossario", "glossario", "Glossário"); }
   else if (h === "#progresso") { Paginas.progresso(); mostrar("progresso", "progresso", "Progresso"); }

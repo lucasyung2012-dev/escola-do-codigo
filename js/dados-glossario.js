@@ -1,6 +1,7 @@
 /* Escola do Código: GLOSSÁRIO. As palavras difíceis, separadas por assunto.
    Cada termo: t = a palavra, en = em inglês (quando a palavra vem do inglês), d = explicação curta,
-   ex = um exemplo pequeno (opcional), l = lições onde aparece (números de 1 a 50). */
+   ex = um exemplo pequeno (opcional), l = lições de JavaScript onde aparece (números de 1 a 50),
+   p = lições de Python onde aparece (números de 1 a 33, endereço #py-N). */
 
 const GLOS_GRUPOS = [
   {id: "basico", t: "Básico"},
@@ -13,7 +14,8 @@ const GLOS_GRUPOS = [
   {id: "save", t: "Save e dados"},
   {id: "testes", t: "Testes e bugs"},
   {id: "git", t: "Git, GitHub e publicar"},
-  {id: "ia", t: "Programar com IA"}
+  {id: "ia", t: "Programar com IA"},
+  {id: "python", t: "Python"}
 ];
 
 const GLOS = [
@@ -179,5 +181,48 @@ const GLOS = [
 {g:"ia", t:"seguir um nome", en:"go to definition", d:"Procurar o nome em todos os arquivos (Ctrl+Shift+F) para ver onde foi criado e quem usa.", l:[42]},
 {g:"ia", t:"console.log detetive", d:"Espiar as variáveis no meio do caminho para achar onde o valor fica errado.", ex:`console.log("golpe:", golpe, "soma:", soma);`, l:[48]},
 {g:"ia", t:"inventar", en:"hallucination", d:"Quando a IA usa uma função ou arquivo que não existe, com muita certeza. Por isso se confere.", l:[44, 45]},
-{g:"ia", t:"refatorar", en:"refactor", d:"Mudar o jeito que o código está escrito sem mudar o que ele faz. Os testes provam que nada quebrou.", l:[28, 46]}
+{g:"ia", t:"refatorar", en:"refactor", d:"Mudar o jeito que o código está escrito sem mudar o que ele faz. Os testes provam que nada quebrou.", l:[28, 46]},
+/* ---------------- Python (p = lições do curso de Python, de 1 a 33) ---------------- */
+{g:"python", t:"Python", en:"Python", d:"Uma linguagem de programação muito usada para ensinar, para ciência, IA e robôs. Usa indentação no lugar das chaves.", ex:`print("Ave, Coliseu!")`, p:[1, 33]},
+{g:"python", t:"print", d:"Mostra uma mensagem na saída. É o console.log do Python.", ex:`print("Olá, Roma!")\nprint(f"Vida: {vida}")`, p:[1]},
+{g:"python", t:"comentário com #", en:"comment", d:"No Python, tudo depois do # é um bilhete para pessoas. O computador ignora.", ex:`# o golpe tirou 25\nvida -= 25`, p:[2]},
+{g:"python", t:"variável no Python", en:"variable", d:"Uma caixinha com nome. No Python não tem let nem const: é só o nome, o = e o valor.", ex:`vida = 100\nvida_maxima = 100`, p:[3]},
+{g:"python", t:"// e ** (contas do Python)", d:"// é a divisão inteira (joga fora o que sobra) e ** é a potência. A divisão / sempre dá número com ponto.", ex:`print(7 // 2)   # 3\nprint(2 ** 3)   # 8\nprint(10 / 2)   # 5.0`, p:[4]},
+{g:"python", t:"f-string", d:"Um texto com f antes das aspas. O que estiver entre { } é trocado pelo valor. É a crase do JavaScript.", ex:`print(f"{nome} tem {vida} de vida")`, p:[5]},
+{g:"python", t:"input", d:"Faz uma pergunta e devolve a resposta como texto. Nesta escola, a resposta vem da caixa ENTRADAS, uma linha por input.", ex:`nome = input("Seu nome? ")\nmoedas = int(input("Moedas? "))`, p:[6]},
+{g:"python", t:"int e str", d:"int() transforma um texto em número inteiro. str() transforma um número em texto.", ex:`moedas = int("30")\ntexto = "Vida: " + str(80)`, p:[5, 6]},
+{g:"python", t:"if, elif e else", d:"As decisões do Python: se, senão se e senão. A linha termina com dois pontos e o que é de dentro vai com 4 espaços.", ex:`if vida <= 0:\n    print("Caiu!")\nelif vida < 30:\n    print("Quase!")\nelse:\n    print("De pé!")`, p:[7]},
+{g:"python", t:"True e False", en:"booleanos", d:"Verdadeiro e falso no Python. Começam com letra maiúscula (no JavaScript era true e false).", ex:`cansado = False\nprint(5 > 3)   # True`, p:[8]},
+{g:"python", t:"and, or e not", d:"Juntam perguntas no Python: and (e), or (ou), not (não). No JavaScript eram &&, || e !.", ex:`pode = vida > 0 and not cansado`, p:[8]},
+{g:"python", t:"== (é igual? no Python)", d:"Dois iguais perguntam se é igual. Um = só guarda. (No JavaScript a pergunta era com ===.)", ex:`if vida == 0:\n    print("Caiu!")`, p:[8, 33]},
+{g:"python", t:"indentação", en:"indentation", d:"Os espaços no começo da linha. No Python eles dizem o que está dentro do if, do for, do def. Se estiverem errados, dá IndentationError. O costume é 4 espaços.", ex:`if vida <= 0:\n    print("dentro do if")\nprint("fora do if")`, p:[9]},
+{g:"python", t:"while no Python", en:"while", d:"Repete as linhas de dentro enquanto a pergunta for True.", ex:`while folego > 0:\n    folego -= 2`, p:[10]},
+{g:"python", t:"for e range", d:"Repete um número certo de vezes. range(3) dá 0, 1 e 2; range(1, 4) dá 1, 2 e 3; range(10, 0, -1) conta para trás.", ex:`for i in range(1, 4):\n    print(f"Golpe {i}")`, p:[11]},
+{g:"python", t:"lista", en:"list", d:"Várias coisas em ordem, entre colchetes. A contagem começa no 0. É o array do JavaScript.", ex:`herois = ["Cassius", "Helios"]\nprint(herois[0])`, p:[12, 15]},
+{g:"python", t:"len", d:"Diz o tamanho: quantos itens tem uma lista, quantas letras tem um texto. No JavaScript era .length.", ex:`print(len(herois))`, p:[12]},
+{g:"python", t:"append", d:"Coloca um item no fim da lista. No JavaScript era push.", ex:`herois.append("Lívia")`, p:[12, 15]},
+{g:"python", t:"def", d:"A palavra que cria uma função no Python. Os parâmetros vão nos parênteses e a linha termina com dois pontos.", ex:`def golpe(vida, dano):\n    return vida - dano`, p:[13]},
+{g:"python", t:"None", d:"O \"nada\" do Python, parecido com o null do JavaScript. Uma função sem return devolve None.", ex:`escudo = None\nif escudo is None:\n    print("sem escudo")`, p:[13, 33]},
+{g:"python", t:"fatiamento", en:"slicing", d:"Pegar um pedaço de uma lista ou texto com [início:fim]. O fim fica de fora. [-1] é o último.", ex:`print(mochila[:2])   # os dois primeiros\nprint(mochila[-1])   # o último`, p:[15]},
+{g:"python", t:"in (está dentro?)", d:"Pergunta se um item está numa lista, ou se uma chave está num dicionário. Devolve True ou False.", ex:`print("escudo" in mochila)`, p:[15, 16]},
+{g:"python", t:"dicionário", en:"dict", d:"Guarda valores com nome: cada valor tem uma chave. É o jeito de guardar um gladiador inteiro. Parecido com o objeto do JavaScript.", ex:`g = {"nome": "Cassius", "vida": 100}\nprint(g["vida"])`, p:[16, 18]},
+{g:"python", t:"tupla", en:"tuple", d:"Como uma lista, mas com parênteses e não pode mudar. Boa para posições (x, y) e para devolver dois valores.", ex:`posicao = (3, 7)\nx, y = posicao`, p:[17]},
+{g:"python", t:"enumerate", d:"Passa por uma lista dando a posição e o item ao mesmo tempo.", ex:`for n, nome in enumerate(ranking, 1):\n    print(f"{n}. {nome}")`, p:[18, 29]},
+{g:"python", t:"list comprehension", d:"Criar uma lista nova a partir de outra numa linha só. Faz o papel do map e do filter do JavaScript.", ex:`vivos = [i["nome"] for i in inimigos if i["vida"] > 0]`, p:[19]},
+{g:"python", t:"valor padrão no Python", en:"default argument", d:"Um parâmetro com valor pronto: se ninguém mandar, a função usa esse.", ex:`def golpe(vida, dano=10):\n    return vida - dano`, p:[20]},
+{g:"python", t:"módulo", en:"module", d:"Um arquivo com ferramentas prontas do Python, como random, math e json. Entra no código com import.", ex:`import random\nprint(random.randint(1, 6))`, p:[21]},
+{g:"python", t:"import no Python", en:"import", d:"Traz um módulo para o seu código. Depois se usa com o nome do módulo e um ponto.", ex:`import math\nprint(math.sqrt(16))`, p:[21]},
+{g:"python", t:"biblioteca do Python", en:"library / package", d:"Ferramentas feitas por outras pessoas, que se instalam com o pip. Exemplo: pygame, para jogos.", ex:`pip install pygame`, p:[21]},
+{g:"python", t:"pip", d:"O programa que instala bibliotecas do Python no computador. Nesta escola, no navegador, usamos só os módulos que já vêm com o Python.", ex:`pip install pygame`, p:[21]},
+{g:"python", t:"exceção", en:"exception", d:"Um erro que acontece com o programa rodando, como ValueError ou ZeroDivisionError. Se ninguém cuidar, o programa para.", ex:`int("abc")   # ValueError`, p:[22]},
+{g:"python", t:"try / except", d:"Tenta fazer uma coisa; se der aquele erro, faz outra em vez de parar o programa.", ex:`try:\n    moedas = int(texto)\nexcept ValueError:\n    moedas = 0`, p:[22]},
+{g:"python", t:"json (módulo)", d:"json.dumps transforma um dicionário em texto; json.loads transforma o texto de volta. É o formato do save.", ex:`texto = json.dumps(save)\nlido = json.loads(texto)`, p:[23]},
+{g:"python", t:"sorted e key", d:"sorted cria uma lista nova em ordem. O key diz pelo que ordenar, e reverse=True põe do maior para o menor.", ex:`sorted(lista, key=pelas_vitorias, reverse=True)`, p:[24]},
+{g:"python", t:"classe", en:"class", d:"Uma forma para fazer objetos parecidos: diz o que cada um tem e o que sabe fazer.", ex:`class Gladiador:\n    def __init__(self, nome):\n        self.nome = nome`, p:[25, 26]},
+{g:"python", t:"__init__", d:"O método que roda quando um objeto nasce. Ali se guardam os valores iniciais com self.", ex:`cassius = Gladiador("Cassius", 100, 12)`, p:[25]},
+{g:"python", t:"self", d:"Dentro de uma classe, quer dizer \"este objeto aqui\". Todo método recebe o self primeiro.", ex:`def curar(self, quanto):\n    self.vida += quanto`, p:[25]},
+{g:"python", t:"método", en:"method", d:"Uma função que mora dentro de uma classe e mexe no objeto. Chama com ponto.", ex:`cassius.levar_golpe(30)`, p:[25]},
+{g:"python", t:"herança", en:"inheritance", d:"Uma classe nova ganha tudo de outra e muda só o que é diferente. super() chama a classe de cima.", ex:`class Cassius(Gladiador):\n    def golpe(self):\n        return self.forca * 2`, p:[26]},
+{g:"python", t:"a_cada_quadro e quando_apertar", d:"Ferramentas desta escola para jogos em Python: a_cada_quadro chama a sua função 10 vezes por segundo; quando_apertar avisa as setas.", ex:`a_cada_quadro(quadro)\nquando_apertar(apertou)`, p:[30, 31]},
+{g:"python", t:"assert", d:"Um teste de uma linha: se a conta for falsa, o programa para com AssertionError e a mensagem.", ex:`assert calcular_dano(10, 3) == 7, "o dano está errado"`, p:[32]}
 ];

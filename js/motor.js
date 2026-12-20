@@ -15,12 +15,12 @@ let anim = null, tecla = null, timer = null, px = [], pxAll = [], runId = 0, rai
 const AF = Object.getPrototypeOf(async function(){}).constructor;
 
 function limparTela(){ cx.clearRect(0,0,16,16); }
-function pararTudo(){ runId++; anim = null; tecla = null; if (timer) { clearInterval(timer); timer = null; } }
+function pararTudo(){ runId++; anim = null; tecla = null; if (timer) { clearInterval(timer); timer = null; } if (typeof PyMotor !== "undefined") { PyMotor.parar(); pyAnimando = false; $("bparar").hidden = true; } }
 
 function mostrarSaida(out, erro){
   const el = $("saida"); el.textContent = "";
   const li = cur();
-  if (!out.length && !erro) { const s = document.createElement("span"); s.className = "vazio"; s.textContent = li.tela ? "(nada na saída: olhe a tela de pixels)" : li.tipo === "react" ? "(nada na saída: olhe a tela do React embaixo)" : li.tipo === "3d" ? "(nada na saída: olhe a cena 3D embaixo)" : "(o código rodou, mas não mostrou nada: faltou console.log?)"; el.appendChild(s); }
+  if (!out.length && !erro) { const s = document.createElement("span"); s.className = "vazio"; s.textContent = li.tela ? "(nada na saída: olhe a tela de pixels)" : li.tipo === "react" ? "(nada na saída: olhe a tela do React embaixo)" : li.tipo === "3d" ? "(nada na saída: olhe a cena 3D embaixo)" : li.lang === "py" ? "(o código rodou, mas não mostrou nada: faltou print?)" : "(o código rodou, mas não mostrou nada: faltou console.log?)"; el.appendChild(s); }
   for (const l of out) el.appendChild(document.createTextNode(l + "\n"));
   if (erro) { const s = document.createElement("span"); s.className = "erro"; s.textContent = erro; el.appendChild(s); }
   el.scrollTop = el.scrollHeight;
@@ -56,6 +56,7 @@ async function rodar(){
   const my = runId, li = cur();
   if (MODO === "desafio") contarTentativa(li.id);
   $("aviso").textContent = ""; $("aviso").className = "";
+  if (li.lang === "py") return rodarPython(my);
   if (li.tipo === "react") return rodarReact(my);
   if (li.tipo === "3d") return rodar3d(my);
   const code = $("codigo").value, G0 = {n:0}, out = [], testes = {ok:0, falhou:0};
@@ -235,6 +236,7 @@ async function rodarReact(my){
 
 /* ---------- conferir ---------- */
 async function conferir(x){
+  if (MODO === "py") return conferirPy(x);
   if (MODO !== "licao") return conferirOutro(x);
   const li = L[S.atual], i = S.atual, av = $("aviso");
   let ok = false; try { ok = li.tipo === "quiz" ? x.certas === li.q.length : !!(await li.ok(x)); } catch(e) {}
@@ -252,14 +254,17 @@ async function conferir(x){
 }
 
 /* ---------- quiz ---------- */
+/* o quiz serve para as lições de JavaScript (S) e de Python (SP) */
+const quizLi = () => MODO === "py" ? LP[SP.atual] : L[S.atual];
+const quizEst = () => MODO === "py" ? SP : S;
 function montarQuiz(){
-  const li = L[S.atual], f = $("quiz"), salvo = S.quiz[S.atual] || {};
+  const E = quizEst(), li = quizLi(), f = $("quiz"), salvo = E.quiz[E.atual] || {};
   f.innerHTML = li.q.map((q, k) => `<fieldset><legend>${k+1}. ${q.p}</legend>${q.o.map((o, j) => `<label><input type="radio" name="q${k}" value="${j}" ${salvo[k] === j ? "checked" : ""}><span>${o}</span></label>`).join("")}<p class="fb" id="fb${k}"></p></fieldset>`).join("") + `<button type="submit" class="conf">CONFERIR</button>`;
 }
-$("quiz").addEventListener("change", e => { if (e.target.name) { const k = +e.target.name.slice(1); (S.quiz[S.atual] = S.quiz[S.atual] || {})[k] = +e.target.value; salvar(); } });
+$("quiz").addEventListener("change", e => { if (e.target.name) { const E = quizEst(), k = +e.target.name.slice(1); (E.quiz[E.atual] = E.quiz[E.atual] || {})[k] = +e.target.value; if (E === SP) salvarPy(); else salvar(); } });
 $("quiz").addEventListener("submit", e => {
   e.preventDefault();
-  const li = L[S.atual], r = S.quiz[S.atual] || {}; let certas = 0;
+  const E = quizEst(), li = quizLi(), r = E.quiz[E.atual] || {}; let certas = 0;
   li.q.forEach((q, k) => {
     const fb = $("fb" + k);
     if (r[k] === undefined) { fb.className = "fb errado"; fb.textContent = "Escolha uma resposta."; }
@@ -274,7 +279,7 @@ $("quiz").addEventListener("submit", e => {
 function enviaTecla(k){ if (!tecla) return; try { tecla(k); } catch(e) { const m = traduz(e); pararTudo(); mostrarSaida([], m); } }
 document.addEventListener("keydown", e => {
   const a = document.activeElement;
-  if (a === $("codigo") || (a && a.tagName === "INPUT")) return;
+  if (a === $("codigo") || (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"))) return;
   const k = {ArrowUp:"cima",ArrowDown:"baixo",ArrowLeft:"esquerda",ArrowRight:"direita"}[e.key];
   if (k && tecla) { e.preventDefault(); enviaTecla(k); }
 });
@@ -298,6 +303,7 @@ function abrir(i){
   pararTudo(); limparTela();
   if (raiz) { try { raiz.unmount(); } catch(e) {} raiz = null; }
   S.atual = Math.max(0, Math.min(L.length - 1, i)); salvar();
+  marcarCurso("js");
   const li = L[S.atual], quiz = li.tipo === "quiz";
   const parte = "PARTE " + (parteDe(S.atual) + 1) + " · ";
   $("texto").innerHTML = `<div class="num">${parte}LIÇÃO ${S.atual+1} DE ${L.length}${S.feitos.includes(S.atual) ? ' · <span class="feita">FEITA</span>' : ""}</div><h2>${li.t}</h2>${li.h}` + (quiz ? "" : `<div class="desafio"><h3>Desafio</h3><p>${li.d}</p></div>`) + (typeof cartaoVisitas === "function" ? cartaoVisitas(S.atual + 1) : "");
@@ -319,25 +325,41 @@ function abrir(i){
   if (li.tipo === "3d") carregarThree().catch(() => {});
 }
 
-$("trilha").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) irPara("#licao-" + (+b.dataset.i + 1)); });
+/* nas lições de Python os endereços são #py-N; nas de JavaScript, #licao-N */
+const prefixo = () => MODO === "py" ? "#py-" : "#licao-";
+const estLicao = () => MODO === "py" ? SP : S;
+const liAtual = () => MODO === "py" ? LP[SP.atual] : L[S.atual];
+const salvarLicao = () => MODO === "py" ? salvarPy() : salvar();
+$("trilha").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) irPara(prefixo() + (+b.dataset.i + 1)); });
 $("rodar").onclick = rodar;
-$("ant").onclick = () => irPara("#licao-" + S.atual);
-$("prox").onclick = () => irPara("#licao-" + (S.atual + 2));
-$("bzerar").onclick = () => { delete S.cod[S.atual]; salvar(); abrir(S.atual); };
-$("bdica").onclick = () => { $("extra").innerHTML = `<div class="dica"><b>Dica:</b> ${esc(L[S.atual].dica)}</div>`; };
+$("ant").onclick = () => irPara(prefixo() + estLicao().atual);
+$("prox").onclick = () => irPara(prefixo() + (estLicao().atual + 2));
+$("bzerar").onclick = () => { const E = estLicao(); delete E.cod[E.atual]; if (E === SP) delete SP.ent[SP.atual]; salvarLicao(); if (E === SP) abrirPy(SP.atual); else abrir(S.atual); };
+$("bdica").onclick = () => { $("extra").innerHTML = `<div class="dica"><b>Dica:</b> ${esc(liAtual().dica)}</div>`; };
 $("bresp").onclick = () => {
-  $("extra").innerHTML = `<div class="resp"><pre>${esc(L[S.atual].r)}</pre><button id="usar">USAR ESTA RESPOSTA</button></div>`;
-  $("usar").onclick = () => { $("codigo").value = L[S.atual].r; S.cod[S.atual] = L[S.atual].r; salvar(); rodar(); };
+  const li = liAtual();
+  $("extra").innerHTML = `<div class="resp"><pre>${esc(li.r)}</pre><button id="usar">USAR ESTA RESPOSTA</button></div>`;
+  $("usar").onclick = () => { const E = estLicao(); $("codigo").value = li.r; E.cod[E.atual] = li.r; salvarLicao(); if (MODO === "py") conferirCaixaEntradas(); rodar(); };
 };
 $("codigo").addEventListener("input", e => {
   const v = e.target.value;
-  if (MODO === "licao") { S.cod[S.atual] = v; salvar(); }
+  if (typeof conferirCaixaEntradas === "function") conferirCaixaEntradas();
+  if (MODO === "py") { SP.cod[SP.atual] = v; salvarPy(); }
+  else if (MODO === "licao") { S.cod[S.atual] = v; salvar(); }
   else if (MODO === "desafio") { SD.cod[SD.atual] = v; gravar(KD, SD); }
   else { rasc[SC.atual || "_novo"] = v; estadoCaderno(); }
 });
 $("codigo").addEventListener("keydown", e => {
   const t = e.target;
-  if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); const s = t.selectionStart; t.setRangeText("  ", s, t.selectionEnd, "end"); t.dispatchEvent(new Event("input")); }
+  const py = typeof ehPython === "function" && ehPython();
+  if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); const s = t.selectionStart; t.setRangeText(py ? "    " : "  ", s, t.selectionEnd, "end"); t.dispatchEvent(new Event("input")); }
+  /* no Python, o Enter já coloca o recuo certo (e 4 espaços a mais depois de uma linha que termina com :) */
+  if (py && e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.isComposing && t.selectionStart === t.selectionEnd) {
+    const s = t.selectionStart, ini = t.value.lastIndexOf("\n", s - 1) + 1, linha = t.value.slice(ini, s);
+    let rec = (linha.match(/^[ \t]*/) || [""])[0];
+    if (/:\s*(#.*)?$/.test(linha)) rec += "    ";
+    e.preventDefault(); t.setRangeText("\n" + rec, s, s, "end"); t.dispatchEvent(new Event("input"));
+  }
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); rodar(); }
   if (MODO === "caderno" && (e.key === "s" || e.key === "S") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); salvarCodigoCaderno(); }
   if (e.key === "Escape") t.blur();
@@ -365,15 +387,18 @@ const pontos = m => [...m.keys()].map(k => k.split(",").map(Number));
 /* ---------- modos ---------- */
 let MODO = "licao";
 function cur(){
+  if (MODO === "py") return LP[SP.atual];
   if (MODO === "desafio") return D[idxDesafio()];
-  if (MODO === "caderno") { const it = itemCaderno(); const tipo = it ? it.tipo : "js"; return tipo === "react" || tipo === "3d" ? {tipo} : {tela:1, setas:1}; }
+  if (MODO === "caderno") { const it = itemCaderno(); const tipo = it ? it.tipo : "js"; return tipo === "react" || tipo === "3d" ? {tipo} : tipo === "py" ? {tela:1, setas:1, lang:"py"} : {tela:1, setas:1}; }
   return L[S.atual];
 }
 function entrarModo(m){
   if (MODO !== m) pararTudo();
   MODO = m; document.body.dataset.modo = m;
   $("texto").setAttribute("aria-live", m === "licao" ? "polite" : "off");
-  $("trilhaLab").hidden = m !== "licao"; $("navLicoes").hidden = m !== "licao";
+  const licao = m === "licao" || m === "py";
+  $("trilhaLab").hidden = !licao; $("navLicoes").hidden = !licao;
+  $("caixaEntradas").hidden = true; $("bparar").hidden = true;
   if (m === "desafio") $("labMigalha").innerHTML = `DESAFIO LIVRE <span class="conta">${D.filter(x => SD.feitos[x.id]).length} de ${D.length} feitos</span>`;
   if (m === "caderno") $("labMigalha").innerHTML = `CADERNO <span class="conta">os seus códigos guardados</span>`;
   $("codigo").placeholder = m === "desafio" ? "Escreva o seu código aqui, do zero." : m === "caderno" ? "Escreva o seu código aqui." : "";
@@ -388,10 +413,11 @@ function prepararLab(cfg, rotulo){
   $("caixa3d").hidden = cfg.tipo !== "3d";
   if (cfg.tipo === "3d") { limpar3d(); carregarThree().catch(() => {}); }
   if (cfg.tipo === "react") carregarLibs().catch(() => {});
+  if (cfg.lang === "py") PyMotor.iniciar().catch(() => {});
   $("saida").innerHTML = '<span class="vazio">Aperte RODAR para ver o que o código faz.</span>';
   $("aviso").textContent = ""; $("aviso").className = ""; $("extra").innerHTML = "";
 }
-const rotuloTipo = t => t === "react" ? " · React (JSX)" : t === "3d" ? " · 3D" : "";
+const rotuloTipo = t => t === "react" ? " · React (JSX)" : t === "3d" ? " · 3D" : t === "py" ? " · Python" : "";
 
 /* ---------- desafio livre ---------- */
 let marcados = {}, rodouOk = false;
@@ -401,8 +427,10 @@ function abrirDesafio(id){
   if (id && D.some(d => d.id === id)) SD.atual = id;
   const d = D[idxDesafio()]; SD.atual = d.id; gravar(KD, SD);
   rodouOk = false;
-  prepararLab(d, "desafio livre · " + NIVEL[d.nivel] + rotuloTipo(d.tipo));
+  prepararLab(d, "desafio livre · " + NIVEL[d.nivel] + rotuloTipo(d.lang === "py" ? "py" : d.tipo));
   $("codigo").value = SD.cod[d.id] || "";
+  $("entradas").value = d.ent || "";
+  conferirCaixaEntradas();
   $("bterminei").hidden = !d.manual;
   desenharDesafio();
   if (location.hash !== "#desafio-" + d.id) history.replaceState(null, "", "#desafio-" + d.id);
@@ -415,12 +443,15 @@ function htmlDica(d){
 function desenharDesafio(){
   const d = D[idxDesafio()], feito = !!SD.feitos[d.id], total = D.filter(x => SD.feitos[x.id]).length;
   let h = `<div class="num">DESAFIO LIVRE · ${total} DE ${D.length} FEITOS</div><h2>${d.t}</h2>
-<p class="selos"><span class="selo n-${d.nivel}">${NIVEL[d.nivel].toUpperCase()}</span><span class="selo">depois da Parte ${d.parte}</span>${d.tipo ? `<span class="selo">${d.tipo === "react" ? "React" : "3D"}</span>` : ""}${feito ? '<span class="selo feito">FEITO</span>' : ""}</p>
+<p class="selos"><span class="selo n-${d.nivel}">${NIVEL[d.nivel].toUpperCase()}</span><span class="selo">${d.lang === "py" ? "Python" : "JavaScript"}</span><span class="selo">depois da Parte ${d.parte}${d.lang === "py" ? " do Python" : ""}</span>${d.tipo ? `<span class="selo">${d.tipo === "react" ? "React" : "3D"}</span>` : ""}${feito ? '<span class="selo feito">FEITO</span>' : ""}</p>
 <div class="desafio"><h3>O pedido</h3><p>${d.p}</p></div>
 <p class="sem">Aqui não tem código pronto nem resposta: você começa do zero, roda muitas vezes e erra à vontade. ${d.manual ? "Este a escola não consegue conferir sozinha. Teste de verdade, marque a lista e aperte EU TERMINEI." : "A escola confere sozinha toda vez que você aperta RODAR."}</p>`;
   if (d.manual) h += `<fieldset class="lista"><legend>O que conferir antes do EU TERMINEI</legend>${d.manual.map((c, k) => `<label><input type="checkbox" data-marca="${d.id}:${k}" ${marcados[d.id + ":" + k] ? "checked" : ""}><span>${c}</span></label>`).join("")}</fieldset>`;
-  h += `<div id="dicaD">${htmlDica(d)}</div><h3 class="lt">Todos os desafios</h3>`;
-  for (const n of [1, 2, 3]) h += `<div class="nivel">${NIVEL[n].toUpperCase()}</div><div class="dlista">${D.filter(x => x.nivel === n).map(x => `<button data-d="${x.id}" class="${x.id === d.id ? "atual" : ""} ${SD.feitos[x.id] ? "feito" : ""}" ${x.id === d.id ? 'aria-current="true"' : ""}><span>${x.t}</span><small>${SD.feitos[x.id] ? "feito" : "depois da Parte " + x.parte}</small></button>`).join("")}</div>`;
+  const filtro = ["js", "py"].includes(SD.filtro) ? SD.filtro : "todas";
+  const daLingua = x => filtro === "todas" || (filtro === "py") === (x.lang === "py");
+  h += `<div id="dicaD">${htmlDica(d)}</div><h3 class="lt">Todos os desafios</h3>
+<div class="filtro" role="group" aria-label="Filtrar por linguagem">${[["todas", "TODAS"], ["js", "JAVASCRIPT"], ["py", "PYTHON"]].map(([v, n]) => `<button class="bt peq" data-filtro="${v}" aria-pressed="${filtro === v}">${n}</button>`).join("")}</div>`;
+  for (const n of [1, 2, 3]) { const lista = D.filter(x => x.nivel === n && daLingua(x)); if (lista.length) h += `<div class="nivel">${NIVEL[n].toUpperCase()}</div><div class="dlista">${lista.map(x => `<button data-d="${x.id}" class="${x.id === d.id ? "atual" : ""} ${SD.feitos[x.id] ? "feito" : ""}" ${x.id === d.id ? 'aria-current="true"' : ""}><span>${x.t}</span><small>${x.lang === "py" ? "Python · " : ""}${SD.feitos[x.id] ? "feito" : "depois da Parte " + x.parte}</small></button>`).join("")}</div>`; }
   $("texto").innerHTML = h;
 }
 function contarTentativa(id){
@@ -467,6 +498,8 @@ function abrirCaderno(id){
   const it = itemCaderno(), tipo = it ? it.tipo : "js";
   prepararLab(cur(), "caderno" + (it ? " · " + it.nome : "") + rotuloTipo(tipo));
   $("codigo").value = rasc[SC.atual || "_novo"] ?? (it ? it.code : "");
+  $("entradas").value = "";
+  conferirCaixaEntradas();
   desenharCaderno();
   if (location.hash !== "#caderno") history.replaceState(null, "", "#caderno");
 }
@@ -481,17 +514,17 @@ function estadoCaderno(){
 function desenharCaderno(){
   const it = itemCaderno(), n = SC.itens.length;
   let h = `<div class="num">CADERNO · ${n === 1 ? "1 CÓDIGO GUARDADO" : n + " CÓDIGOS GUARDADOS"}</div><h2>Caderno</h2>
-<p>Aqui ficam os seus códigos, com o nome que você quiser. Eles continuam aqui quando você fecha a página, neste navegador. Use o editor ao lado: RODAR, a tela de pixels e as setas funcionam igual às lições.</p>
+<p>Aqui ficam os seus códigos, com o nome que você quiser. Eles continuam aqui quando você fecha a página, neste navegador. Use o editor ao lado: RODAR, a tela de pixels e as setas funcionam igual às lições. Para começar um código novo, aperte NOVO EM JAVASCRIPT ou NOVO EM PYTHON.</p>
 <div class="cab-c">`;
-  if (it) h += `<label for="nomeC">Nome deste código</label><div class="linhaC"><input class="campo" id="nomeC" maxlength="60" value="${esc(it.nome)}"><button class="bt peq" data-acao="renomearAtual">RENOMEAR</button></div><p class="sem" style="margin:8px 0 0">${it.tipo === "js" ? "JavaScript com tela de pixels" : it.tipo === "react" ? "React (JSX)" : "3D com three.js"}${it.quando ? " · salvo em " + quando(it.quando) : ""}</p>`;
-  else h += `<b>Código novo</b><p class="sem" style="margin:6px 0 0">Escreva no editor e aperte SALVAR para guardar. Ou aperte NOVO.</p>`;
+  if (it) h += `<label for="nomeC">Nome deste código</label><div class="linhaC"><input class="campo" id="nomeC" maxlength="60" value="${esc(it.nome)}"><button class="bt peq" data-acao="renomearAtual">RENOMEAR</button></div><p class="sem" style="margin:8px 0 0">${it.tipo === "js" ? "JavaScript com tela de pixels" : it.tipo === "py" ? "Python com tela de pixels" : it.tipo === "react" ? "React (JSX)" : "3D com three.js"}${it.quando ? " · salvo em " + quando(it.quando) : ""}</p>`;
+  else h += `<b>Código novo</b><p class="sem" style="margin:6px 0 0">Escreva no editor (em JavaScript) e aperte SALVAR para guardar. Ou aperte NOVO EM JAVASCRIPT ou NOVO EM PYTHON.</p>`;
   h += `<p class="estado" id="estadoC" role="status"></p></div><h3 class="lt">Seus códigos</h3>`;
-  if (!n) h += `<p class="vazioC">O caderno está vazio. Aperte NOVO, ou use GUARDAR NO CADERNO dentro de uma lição ou de um desafio.</p>`;
+  if (!n) h += `<p class="vazioC">O caderno está vazio. Aperte NOVO EM JAVASCRIPT ou NOVO EM PYTHON, ou use GUARDAR NO CADERNO dentro de uma lição ou de um desafio.</p>`;
   else h += `<ul class="clista">${SC.itens.map(x => {
     const cls = x.id === SC.atual ? "atual" : "";
     if (pedeApagar === x.id) return `<li class="${cls}"><p class="pergunta">Apagar "${esc(x.nome)}" para sempre? Não dá para desfazer.</p><button class="bt peq pri" data-acao="apagarSim" data-id="${x.id}">SIM, APAGAR</button><button class="bt peq" data-acao="apagarNao">NÃO</button></li>`;
     if (renomeando === x.id) return `<li class="${cls}"><input class="campo" id="renC" maxlength="60" value="${esc(x.nome)}" aria-label="Novo nome"><button class="bt peq pri" data-acao="renOk" data-id="${x.id}">OK</button><button class="bt peq" data-acao="renNao">CANCELAR</button></li>`;
-    return `<li class="${cls}"><button class="abrirC" data-acao="abrirC" data-id="${x.id}" ${x.id === SC.atual ? 'aria-current="true"' : ""}>${esc(x.nome)}<small>${x.tipo === "react" ? "React · " : x.tipo === "3d" ? "3D · " : ""}${x.quando ? quando(x.quando) : ""}${rasc[x.id] !== undefined && rasc[x.id] !== x.code ? " · não salvo" : ""}</small></button><button class="bt peq" data-acao="renomear" data-id="${x.id}">RENOMEAR</button><button class="bt peq" data-acao="apagar" data-id="${x.id}">APAGAR</button></li>`;
+    return `<li class="${cls}"><button class="abrirC" data-acao="abrirC" data-id="${x.id}" ${x.id === SC.atual ? 'aria-current="true"' : ""}>${esc(x.nome)}<small>${x.tipo === "react" ? "React · " : x.tipo === "3d" ? "3D · " : x.tipo === "py" ? "Python · " : "JavaScript · "}${x.quando ? quando(x.quando) : ""}${rasc[x.id] !== undefined && rasc[x.id] !== x.code ? " · não salvo" : ""}</small></button><button class="bt peq" data-acao="renomear" data-id="${x.id}">RENOMEAR</button><button class="bt peq" data-acao="apagar" data-id="${x.id}">APAGAR</button></li>`;
   }).join("")}</ul>`;
   $("texto").innerHTML = h;
   estadoCaderno();
@@ -506,10 +539,11 @@ function salvarCodigoCaderno(){
   $("rotulo").textContent = "caderno · " + it.nome + rotuloTipo(it.tipo);
   desenharCaderno();
 }
-function novoCaderno(){
+function novoCaderno(tipo){
   const v = $("codigo").value, it = itemCaderno();
   if (it && v !== it.code) rasc[it.id] = v;
-  const novo = {id: novoId(), nome: nomeLivre("Código " + (SC.itens.length + 1)), code: "", tipo: "js", quando: Date.now()};
+  const py = tipo === "py";
+  const novo = {id: novoId(), nome: nomeLivre((py ? "Python " : "Código ") + (SC.itens.length + 1)), code: py ? "# escreva o seu código em Python aqui\nprint(\"Ave, Coliseu!\")\n" : "", tipo: py ? "py" : "js", quando: Date.now()};
   SC.itens.unshift(novo); SC.atual = novo.id;
   const ok = gravar(KC, SC);
   abrirCaderno(novo.id);
@@ -526,11 +560,13 @@ function renomear(id, nome){
   desenharCaderno();
 }
 $("bsalvarC").onclick = salvarCodigoCaderno;
-$("bnovoC").onclick = novoCaderno;
+$("bnovoC").onclick = () => novoCaderno("js");
+$("bnovoPy").onclick = () => novoCaderno("py");
 $("bguardar").onclick = () => {
   let nome, tipo;
   if (MODO === "licao") { const li = L[S.atual]; nome = "Lição " + (S.atual + 1) + ": " + li.t; tipo = li.tipo === "react" || li.tipo === "3d" ? li.tipo : "js"; }
-  else if (MODO === "desafio") { const d = D[idxDesafio()]; nome = "Desafio: " + d.t; tipo = d.tipo || "js"; }
+  else if (MODO === "py") { const li = LP[SP.atual]; nome = "Python, lição " + (SP.atual + 1) + ": " + li.t; tipo = "py"; }
+  else if (MODO === "desafio") { const d = D[idxDesafio()]; nome = "Desafio: " + d.t; tipo = d.lang === "py" ? "py" : d.tipo || "js"; }
   else return;
   const it = {id: novoId(), nome: nomeLivre(nome), code: $("codigo").value, tipo, quando: Date.now()};
   SC.itens.unshift(it);
@@ -543,6 +579,8 @@ $("extra").addEventListener("click", e => { const b = e.target.closest("[data-ab
 $("texto").addEventListener("click", e => {
   const bd = e.target.closest("button[data-d]");
   if (bd) { irPara("#desafio-" + bd.dataset.d); return; }
+  const bf = e.target.closest("button[data-filtro]");
+  if (bf && MODO === "desafio") { SD.filtro = bf.dataset.filtro; gravar(KD, SD); desenharDesafio(); const n = $("texto").querySelector(`[data-filtro="${SD.filtro}"]`); if (n) n.focus(); return; }
   const b = e.target.closest("[data-acao]"); if (!b || MODO !== "caderno") return;
   const a = b.dataset.acao, id = b.dataset.id;
   if (a === "abrirC") { const it = itemCaderno(); if (it && $("codigo").value !== it.code) rasc[it.id] = $("codigo").value; else if (!it && $("codigo").value.trim()) rasc._novo = $("codigo").value; abrirCaderno(id); $("texto").scrollIntoView({block:"start"}); }

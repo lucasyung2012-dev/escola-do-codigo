@@ -1,11 +1,14 @@
 /* Escola do Código: o service worker. Guarda o site no aparelho para funcionar sem internet depois da primeira visita.
    Ao mudar qualquer arquivo do site, troque a VERSAO para todo mundo receber a versão nova. */
-const VERSAO = "escola-2026-12-20a";
+const VERSAO = "escola-2026-12-20b";
 const FONTES = "escola-fontes-v1";
+/* o Python (Pyodide, uns 14 MB) fica numa gaveta separada: só é baixado na primeira lição de Python
+   e não é apagado quando a VERSAO muda. Troque este nome só se trocar a versão do Pyodide. */
+const PYODIDE = "escola-pyodide-0.26.4";
 const ARQUIVOS = [
   "./", "index.html", "estilo.css", "manifest.webmanifest",
-  "js/util.js", "js/dados-licoes.js", "js/dados-desafios.js", "js/dados-revisao.js", "js/dados-visitas.js", "js/dados-glossario.js",
-  "js/motor.js", "js/revisao.js", "js/visitas.js", "js/paginas.js", "js/rotas.js",
+  "js/util.js", "js/dados-licoes.js", "js/dados-python.js", "js/dados-desafios.js", "js/dados-revisao.js", "js/dados-visitas.js", "js/dados-glossario.js",
+  "js/motor.js", "js/motor-python.js", "js/python-worker.js", "js/revisao.js", "js/visitas.js", "js/paginas.js", "js/rotas.js",
   "icones/icone-192.png", "icones/icone-512.png", "icones/icone-32.png", "icones/apple-touch-icon.png",
   "libs/react.production.min.js", "libs/react-dom.production.min.js", "libs/babel.min.js", "libs/three.min.js"
 ];
@@ -16,7 +19,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== VERSAO && k !== FONTES).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => k !== VERSAO && k !== FONTES && k !== PYODIDE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -49,7 +52,8 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin === location.origin) {
-    if (/\/(libs|icones)\//.test(url.pathname)) e.respondWith(guardadoPrimeiro(req, VERSAO));
+    if (/\/libs\/pyodide\//.test(url.pathname)) e.respondWith(guardadoPrimeiro(req, PYODIDE));
+    else if (/\/(libs|icones)\//.test(url.pathname)) e.respondWith(guardadoPrimeiro(req, VERSAO));
     else e.respondWith(redePrimeiro(req));
   } else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
     e.respondWith(guardadoPrimeiro(req, FONTES).catch(() => new Response("", {status: 503})));

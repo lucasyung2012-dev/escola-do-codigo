@@ -84,6 +84,41 @@ ok:x=>{ const m=x.malhas(); return m.length>=10&&new Set(m.map(o=>Math.round(o.p
 p:`Crie <code>aplicarDesconto(preco, porcento)</code>: devolve o preço com o desconto, <b>arredondado para baixo</b>, e <b>nunca menor que 0</b> (um desconto de 150% dá 0). Escreva <b>pelo menos 3 testes</b> com <code>testar</code> e <code>igual</code>, todos passando. A escola também testa uns casos escondidos.`,
 dica:`O desconto é preco * porcento / 100. Depois Math.floor para arredondar para baixo e Math.max(0, ...) para não ficar negativo. Ideias de teste: um normal, um que arredonda, um com mais de 100%.`,
 fim:`if(typeof aplicarDesconto!=="function")return null;return [aplicarDesconto(100,10),aplicarDesconto(99,50),aplicarDesconto(10,150),aplicarDesconto(50,0)];`,
-ok:x=>x.testes.ok>=3&&x.testes.falhou===0&&eq(x.ret,[90,49,0,50])}
+ok:x=>x.testes.ok>=3&&x.testes.falhou===0&&eq(x.ret,[90,49,0,50])},
+
+/* ================= DESAFIOS DE PYTHON (lang:"py"; parte = a parte do curso de Python) ================= */
+{id:"py-tabuada", lang:"py", nivel:1, parte:1, t:"A tabuada do 7 em Python",
+p:`Em Python: mostre a tabuada do 7, do <code>7 x 1 = 7</code> até o <code>7 x 10 = 70</code>, uma conta por linha. Quem faz as contas é o código: não vale escrever os resultados à mão.`,
+dica:`for i in range(1, 11): e dentro um print com f-string: f"7 x {i} = {7 * i}"`,
+ok:x=>/\bfor\b|\bwhile\b/.test(x.code)&&!/\b70\b/.test(x.code)&&[1,2,3,4,5,6,7,8,9,10].every(k=>x.out.some(s=>new RegExp("7\\s*[x*×]\\s*"+k+"\\s*=\\s*"+(7*k)+"(?!\\d)").test(s)))},
+
+{id:"py-parimpar", lang:"py", nivel:1, parte:1, t:"Par ou ímpar em Python",
+p:`Em Python: crie a função <code>par_ou_impar(n)</code>, que devolve o texto <code>"par"</code> quando o número é par e <code>"ímpar"</code> quando não é. A escola testa com vários números, até com zero e com negativos.`,
+dica:`O % dá o resto da divisão: 7 % 2 dá 1 e 8 % 2 dá 0. Se n % 2 == 0, o número é par.`,
+fim:`[par_ou_impar(n) for n in [4, 7, 0, -3, 10, 1]]`,
+ok:x=>Array.isArray(x.ret)&&eq(x.ret.map(v=>semAcento(String(v))),["par","impar","par","impar","par","impar"])},
+
+{id:"py-maior", lang:"py", nivel:2, parte:1, t:"O maior da lista, sem max",
+p:`Em Python: crie <code>maior_da_lista(lista)</code>, que devolve o <b>maior número</b> da lista <b>sem usar</b> <code>max</code> nem <code>sort</code>. Por exemplo, <code>maior_da_lista([3, 9, 4])</code> devolve <code>9</code>. A escola também testa uma lista só com números negativos.`,
+dica:`Comece com maior = lista[0]. Passe por todos com for n in lista: e, se n > maior, guarde maior = n.`,
+fim:`[maior_da_lista([3, 9, 4]), maior_da_lista([-5, -2, -9]), maior_da_lista([7]), maior_da_lista([1, 2, 3, 10])]`,
+ok:x=>!/\bmax\s*\(|\.sort\s*\(|\bsorted\s*\(/.test(x.code)&&eq(x.ret,[9,-2,7,10])},
+
+{id:"py-xadrez", lang:"py", nivel:2, parte:3, tela:1, t:"Tabuleiro de xadrez na tela",
+p:`Em Python: pinte a <b>tela inteira</b> como um tabuleiro de xadrez, com duas cores que se alternam: cada quadradinho tem cor diferente dos vizinhos da esquerda, da direita, de cima e de baixo.`,
+dica:`Um for dentro do outro (y e x de 0 a 15). Se (x + y) % 2 == 0, uma cor; senão, a outra.`,
+ok:x=>{ const m=telaFinal(x.px); if(m.size<256) return false; const a=m.get("0,0"), b=m.get("1,0"); if(a===b) return false; for(let i=0;i<16;i++) for(let j=0;j<16;j++) if(m.get(i+","+j)!==((i+j)%2===0?a:b)) return false; return true; }},
+
+{id:"py-ranking", lang:"py", nivel:3, parte:2, t:"Ranking com empate",
+p:`Em Python: crie <code>ranking(gladiadores)</code>. Ela recebe uma lista de dicionários com <code>"nome"</code> e <code>"vitorias"</code> e devolve uma lista de textos como <code>"1. Octavius (9)"</code>, do que tem mais vitórias para o que tem menos. Se dois tiverem o mesmo número de vitórias, vem primeiro o nome em <b>ordem alfabética</b>. Ela não pode mudar a lista que entrou.`,
+dica:`sorted aceita uma função no key que devolve uma tupla: (-g["vitorias"], g["nome"]). O menos faz as vitórias irem do maior para o menor. Depois, enumerate(ordem, 1) para numerar.`,
+fim:`(lambda l: [ranking(l), [g["nome"] for g in l]])([{"nome": "Lívia", "vitorias": 3}, {"nome": "Cassius", "vitorias": 7}, {"nome": "Helios", "vitorias": 3}, {"nome": "Octavius", "vitorias": 9}])`,
+ok:x=>eq(x.ret,[["1. Octavius (9)","2. Cassius (7)","3. Helios (3)","4. Lívia (3)"],["Lívia","Cassius","Helios","Octavius"]])},
+
+{id:"py-arena", lang:"py", nivel:3, parte:3, t:"A classe Arena",
+p:`Em Python: crie a classe <code>Arena</code>. Ela começa vazia e tem os métodos: <code>entrar(nome, vida)</code>, que coloca um gladiador na arena; <code>golpe(nome, dano)</code>, que tira vida dele (a vida nunca fica menor que 0); <code>de_pe()</code>, que devolve a lista de nomes de quem ainda tem vida, na ordem em que entraram; e <code>vencedor()</code>, que devolve o nome de quem ganhou quando só sobrar <b>um</b> de pé, ou <code>None</code> se ainda tiver mais de um.`,
+dica:`No __init__, crie self.vidas = {} (um dicionário nome: vida). Os dicionários do Python lembram a ordem em que as chaves entraram. de_pe: [n for n, v in self.vidas.items() if v > 0]. vencedor: guarde vivos = self.de_pe() e devolva vivos[0] se len(vivos) == 1, senão None.`,
+fim:`(lambda a: [a.entrar("Cassius", 50), a.entrar("Lobo", 30), a.entrar("Censor", 20), a.golpe("Lobo", 40), a.de_pe(), a.vencedor(), a.golpe("Censor", 5), a.de_pe(), a.golpe("Censor", 100), a.de_pe(), a.vencedor()])(Arena())`,
+ok:x=>Array.isArray(x.ret)&&eq([x.ret[4],x.ret[5],x.ret[7],x.ret[9],x.ret[10]],[["Cassius","Censor"],null,["Cassius","Censor"],["Cassius"],"Cassius"])}
 ];
 const NIVEL = {1:"fácil", 2:"médio", 3:"difícil"};
