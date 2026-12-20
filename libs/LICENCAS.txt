@@ -4,6 +4,11 @@ react.production.min.js       React 18.3.1 (npm: react)            licença MIT
 react-dom.production.min.js   ReactDOM 18.3.1 (npm: react-dom)     licença MIT
 babel.min.js                  Babel standalone 7.24.7 (npm: @babel/standalone)  licença MIT
 three.min.js                  three.js r128 (npm: three@0.128.0)   licença MIT
+pyodide/                      Pyodide 0.26.4 (npm: pyodide@0.26.4), só o núcleo:
+                              pyodide.js, pyodide.asm.js, pyodide.asm.wasm, python_stdlib.zip, pyodide-lock.json
+                              licença MPL-2.0 (o pacote npm declara Apache-2.0); o Python e a biblioteca padrão
+                              (python_stdlib.zip) seguem a licença PSF (Python Software Foundation License).
+                              https://github.com/pyodide/pyodide
 
 ================ React / ReactDOM ================
 MIT License
