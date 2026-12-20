@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Escola do Código</title>
-<meta name="description" content="Escola do Código: aprender a ler, escrever e revisar código do zero, em português, com cursos de JavaScript e de Python, desafios, glossário e visitas ao código de verdade do jogo Coliseu das IAs.">
+<meta name="description" content="Escola do Código: aprender a programar do zero, em português, como numa escola de verdade: anos, bimestres, aulas, prática, testes, revisão, provas e boletim. Fundamentos, TypeScript e Python, com visitas ao código de verdade do jogo Coliseu das IAs.">
 <meta name="theme-color" content="#8f2a1a" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#5e1d12" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -26,10 +26,13 @@
 <script defer src="js/dados-revisao.js"></script>
 <script defer src="js/dados-visitas.js"></script>
 <script defer src="js/dados-glossario.js"></script>
+<script defer src="js/dados-fundamentos.js"></script>
+<script defer src="js/dados-anos.js"></script>
 <script defer src="js/motor.js"></script>
 <script defer src="js/motor-python.js"></script>
-<script defer src="js/revisao.js"></script>
 <script defer src="js/visitas.js"></script>
+<script defer src="js/escola.js"></script>
+<script defer src="js/revisao.js"></script>
 <script defer src="js/paginas.js"></script>
 <script defer src="js/rotas.js"></script>
 </head>
@@ -52,11 +55,11 @@
     <li><a href="#desafios" data-menu="desafios"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M3 0h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1z"/></svg><span>DESAFIOS</span></a></li>
     <li class="extra"><a href="#caderno" data-menu="caderno"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/></svg><span>CADERNO</span></a></li>
     <li class="extra"><a href="#glossario" data-menu="glossario"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1h1v1h-1zM2 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/></svg><span>GLOSSÁRIO</span></a></li>
-    <li class="extra"><a href="#progresso" data-menu="progresso"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M5 1h1v1h-1zM6 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z"/></svg><span>PROGRESSO</span></a></li>
+    <li class="extra"><a href="#boletim" data-menu="boletim"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M5 1h1v1h-1zM6 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z"/></svg><span>BOLETIM</span></a></li>
     <li class="so-cel"><button class="item" id="bMais" aria-expanded="false" aria-controls="folhaMais"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M0 3h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1z"/></svg><span>MAIS</span></button></li>
   </ul>
   <button class="brev so-pc" data-brev aria-haspopup="dialog">REVISÃO<span data-brev-n hidden></span></button>
-  <p class="dica-menu so-pc">A revisão faz 3 perguntas sobre lições que você já fez.</p>
+  <p class="dica-menu so-pc">A revisão de surpresa faz 3 perguntas sobre aulas que você já fez.</p>
 </nav>
 
 <!-- celular: o que não cabe na barra de baixo -->
@@ -64,7 +67,7 @@
   <ul>
     <li><a href="#caderno" data-menu="caderno"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/></svg>CADERNO</a></li>
     <li><a href="#glossario" data-menu="glossario"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1h1v1h-1zM2 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/></svg>GLOSSÁRIO</a></li>
-    <li><a href="#progresso" data-menu="progresso"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M5 1h1v1h-1zM6 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z"/></svg>PROGRESSO</a></li>
+    <li><a href="#boletim" data-menu="boletim"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M5 1h1v1h-1zM6 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z"/></svg>BOLETIM</a></li>
   </ul>
   <p class="rodape">A REVISÃO fica no alto da tela, ao lado do nome da escola.</p>
 </div>
@@ -141,6 +144,7 @@
           <form class="quiz" id="quiz" hidden></form>
           <div id="aviso" role="status"></div>
           <div id="extra"></div>
+          <div id="testeRapido"></div>
         </section>
       </div>
       <div class="nav" id="navLicoes">
@@ -149,6 +153,9 @@
       </div>
     </div>
   </section>
+
+  <!-- A ESCOLA: curso, ano, bimestre, revisão, prova, diploma (montado por escola.js) -->
+  <section id="vEscola" data-view="escola" hidden></section>
 
   <!-- CÓDIGO DO JOGO: a lista das visitas (montado por paginas.js) -->
   <section id="vJogo" data-view="jogo" hidden></section>
@@ -188,9 +195,12 @@
   <!-- GLOSSÁRIO (montado por paginas.js) -->
   <section id="vGlossario" data-view="glossario" hidden></section>
 
-  <!-- PROGRESSO (montado por paginas.js) -->
+  <!-- BOLETIM (montado por paginas.js e escola.js) -->
   <section id="vProgresso" data-view="progresso" hidden></section>
 </main>
+
+<!-- o cronômetro da prova (escola.js) -->
+<div id="cronometro" class="cronometro" role="timer" aria-live="off" hidden></div>
 
 <!-- a revisão de surpresa (revisao.js) -->
 <div id="revFundo" class="rev-fundo" hidden>

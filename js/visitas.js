@@ -219,6 +219,7 @@ $("vjQuiz").addEventListener("submit", (e) => {
   const av = $("vjAviso");
   if (certas === v.q.length) {
     if (!VS.feitos.includes(VS.atual)) VS.feitos.push(VS.atual);
+    if (typeof Escola !== "undefined") Escola.visitaFeita(VS.atual);
     salvar(); faixa();
     document.dispatchEvent(new Event("progresso"));
     av.className = "aviso ok";

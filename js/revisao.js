@@ -1,24 +1,20 @@
-/* Escola do Código: a revisão de surpresa (três perguntas sobre lições já feitas). */
+/* Escola do Código: a revisão de surpresa (três perguntas sobre aulas já feitas). */
 /* ---------- revisão de surpresa ---------- */
-/* as perguntas vêm das lições feitas dos dois cursos: JavaScript (R) e Python (RP) */
-const feitosValidos = () => S.feitos.filter(i => i >= 0 && i < L.length);
-const feitosPy = () => SP.feitos.filter(i => i >= 0 && i < LP.length);
-const totalFeitos = () => feitosValidos().length + feitosPy().length;
-RP.forEach((q, k) => { q.py = true; q.id = "py" + q.l + "-" + RP.slice(0, k).filter(z => z.l === q.l).length; });
-const TODAS_PERGUNTAS = R.concat(RP);
-const perguntaPor = id => TODAS_PERGUNTAS.find(q => q.id === id);
-const nomeLicaoRev = q => q.py ? "Python, lição " + (q.l + 1) : "lição " + (q.l + 1);
+/* as perguntas vêm das aulas feitas de todos os cursos e dos bimestres em que você já passou (escola.js) */
+const totalFeitos = () => Escola.totalAulasFeitas();
+const perguntaPor = id => Escola.questao(id);
+const nomeLicaoRev = q => q.aula ? "aula: " + Escola.nomeAula(q.aula) : "prova do bimestre";
 function embaralhar(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function sortearRevisao(){
-  const f = new Set(feitosValidos()), fp = new Set(feitosPy()), cand = R.filter(q => f.has(q.l)).concat(RP.filter(q => fp.has(q.l)));
+  const cand = Escola.perguntasFeitas().map(perguntaPor).filter(Boolean);
   if (!cand.length) return null;
   const peso = q => { const h = SR.hist[q.id]; return (h ? h.n * 2 - h.e * 3 : -1) + Math.random() * 2; };
   const ord = cand.map(q => [peso(q), q]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
   const lista = [], lic = new Set();
-  const chaveLic = q => (q.py ? "p" : "j") + q.l;
+  const chaveLic = q => q.aula || q.bim;
   for (const q of ord) { if (lista.length === 3) break; if (!lic.has(chaveLic(q))) { lista.push(q); lic.add(chaveLic(q)); } }
   for (const q of ord) { if (lista.length === 3) break; if (!lista.includes(q)) lista.push(q); }
-  return {itens: lista.map(q => ({id: q.id, ord: embaralhar(q.o.map((_, j) => j)), r: null}))};
+  return {itens: lista.map(q => ({id: q.id, ord: embaralhar(Escola.opcoes(q).map((_, j) => j)), r: null}))};
 }
 function pendValida(){ return SR.pend && Array.isArray(SR.pend.itens) && SR.pend.itens.length && SR.pend.itens.every(it => perguntaPor(it.id) && Array.isArray(it.ord)); }
 const faltamResp = () => pendValida() ? SR.pend.itens.filter(it => it.r === null || it.r === undefined).length : 0;
@@ -32,7 +28,8 @@ let motivoRev = "", focoAntes = null;
 function abrirRevisao(motivo){
   if (!pendValida()) SR.pend = sortearRevisao();
   gravar(KR, SR); marcaRevisao();
-  motivoRev = motivo || "Três perguntas rápidas sobre lições que você já fez.";
+  if (Escola.provaAtiva()) { motivo = null; }
+  motivoRev = motivo || "Três perguntas rápidas sobre aulas que você já fez.";
   if ($("revFundo").hidden) focoAntes = document.activeElement;
   desenharRevisao();
   $("revFundo").hidden = false;
@@ -40,16 +37,16 @@ function abrirRevisao(motivo){
 }
 function desenharRevisao(){
   let h = `<div class="rev-topo"><h2 id="revTit" tabindex="-1">Revisão de surpresa</h2><button data-rev="fechar">FECHAR</button></div><div class="rev-corpo">`;
-  if (!pendValida()) {
-    h += `<p>A revisão só pergunta sobre lições que você já terminou. Termine pelo menos uma lição e volte aqui.</p><div class="rev-pe"><span></span><button class="bt" data-rev="fechar">ENTENDI</button></div>`;
+  if (!pendValida() || Escola.provaAtiva()) {
+    h += `<p>${Escola.provaAtiva() ? "Durante a prova, a revisão de surpresa fica fechada." : "A revisão só pergunta sobre aulas que você já terminou. Termine pelo menos uma aula e volte aqui."}</p><div class="rev-pe"><span></span><button class="bt" data-rev="fechar">ENTENDI</button></div>`;
   } else {
     h += `<p>${esc(motivoRev)}</p>`;
     let certas = 0;
     SR.pend.itens.forEach((it, k) => {
       const q = perguntaPor(it.id), resp = it.r !== null && it.r !== undefined;
       if (resp && it.r === q.c) certas++;
-      h += `<fieldset class="rq"><legend>${k + 1}. ${q.p} <small>(${nomeLicaoRev(q)})</small></legend>${it.ord.map(j => `<label><input type="radio" name="rv${k}" value="${j}" data-k="${k}" ${resp ? "disabled" : ""} ${it.r === j ? "checked" : ""}><span>${q.o[j]}</span></label>`).join("")}`;
-      if (resp) h += it.r === q.c ? `<p class="fb certo">Certo! ${q.e}</p>` : `<p class="fb errado">Não era essa. A certa é: ${q.o[q.c]}. ${q.e}</p><button class="bt peq" data-rev="licao" data-l="${q.l}" data-py="${q.py ? 1 : ""}">REABRIR A ${nomeLicaoRev(q).toUpperCase().replace("PYTHON, LIÇÃO", "LIÇÃO DE PYTHON")}</button>`;
+      h += `<fieldset class="rq">${Escola.htmlPergunta(q, k + 1, null, ` <small>(${esc(nomeLicaoRev(q))})</small>`)}${it.ord.map(j => `<label><input type="radio" name="rv${k}" value="${j}" data-k="${k}" ${resp ? "disabled" : ""} ${it.r === j ? "checked" : ""}><span>${Escola.textoOpcao(q, j)}</span></label>`).join("")}`;
+      if (resp) h += it.r === q.c ? `<p class="fb certo">Certo! ${q.e}</p>` : `<p class="fb errado">Não era essa. A certa é: ${Escola.textoOpcao(q, q.c)}. ${q.e}</p>${q.aula ? `<button class="bt peq" data-rev="licao" data-aula="${q.aula}">REABRIR A AULA</button>` : ""}`;
       h += `</fieldset>`;
     });
     const falta = faltamResp();
@@ -78,12 +75,12 @@ $("revCaixa").addEventListener("click", e => {
   const b = e.target.closest("[data-rev]"); if (!b) return;
   const a = b.dataset.rev;
   if (a === "fechar") fecharRevisao();
-  else if (a === "mais") { SR.pend = sortearRevisao(); gravar(KR, SR); marcaRevisao(); motivoRev = "Mais três perguntas sobre lições que você já fez."; desenharRevisao(); const t = $("revTit"); if (t) t.focus(); }
-  else if (a === "licao") { const l = +b.dataset.l; fecharRevisao(); irPara((b.dataset.py ? "#py-" : "#licao-") + (l + 1)); }
+  else if (a === "mais") { SR.pend = sortearRevisao(); gravar(KR, SR); marcaRevisao(); motivoRev = "Mais três perguntas sobre aulas que você já fez."; desenharRevisao(); const t = $("revTit"); if (t) t.focus(); }
+  else if (a === "licao") { fecharRevisao(); irPara("#aula-" + b.dataset.aula); }
 });
 $("revFundo").addEventListener("click", e => { if (e.target === $("revFundo")) fecharRevisao(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("revFundo").hidden) { e.preventDefault(); fecharRevisao(); } }, true);
-for (const b of document.querySelectorAll("[data-brev]")) b.onclick = () => abrirRevisao(faltamResp() ? "As perguntas que ficaram para depois:" : "Três perguntas rápidas sobre lições que você já fez.");
+for (const b of document.querySelectorAll("[data-brev]")) b.onclick = () => abrirRevisao(faltamResp() ? "As perguntas que ficaram para depois:" : "Três perguntas rápidas sobre aulas que você já fez.");
 function checarRevisao(){
   const n = totalFeitos();
   if (SR.base === null || SR.base > n) SR.base = n - 1;
@@ -91,7 +88,7 @@ function checarRevisao(){
   SR.base = n;
   if (!pendValida() || !faltamResp()) SR.pend = sortearRevisao();
   gravar(KR, SR); marcaRevisao();
-  setTimeout(() => { if ($("revFundo").hidden) abrirRevisao("Você concluiu mais 3 lições. Três perguntas rápidas sobre o que você já fez:"); }, 1800);
+  setTimeout(() => { if ($("revFundo").hidden && !Escola.provaAtiva()) abrirRevisao("Você concluiu mais 3 aulas. Três perguntas rápidas sobre o que você já fez:"); }, 1800);
 }
 
 /* contar a visita (para a revisão de quem volta depois de uns dias) */
@@ -102,5 +99,5 @@ function iniciarRevisao(){
   SR.visita = agora;
   if (voltou && !faltamResp()) SR.pend = sortearRevisao();
   gravar(KR, SR); marcaRevisao();
-  if (voltou) setTimeout(() => { if ($("revFundo").hidden) abrirRevisao("Que bom que você voltou! Antes de continuar, três perguntas sobre o que você já aprendeu:"); }, 1200);
+  if (voltou) setTimeout(() => { if ($("revFundo").hidden && !Escola.provaAtiva()) abrirRevisao("Que bom que você voltou! Antes de continuar, três perguntas sobre o que você já aprendeu:"); }, 1200);
 }

@@ -1,206 +1,73 @@
-/* Escola do Código: as páginas INÍCIO, TRILHA (os cursos), CURSO (as partes e lições de um curso), CÓDIGO DO JOGO, GLOSSÁRIO e PROGRESSO. */
-
-/* O que cada parte da trilha ensina. */
-const PARTES_INFO = [
-  {nome: "As peças", ensina: "As peças de qualquer programa: variáveis, contas, decisões, repetição, listas, funções e objetos. Depois, desenhar na tela de pixels, animar, andar com as setas e um projeto de luta."},
-  {nome: "Do jeito do jogo", ensina: "O jeito que o Coliseu é escrito: atalhos que o jogo usa em todo arquivo, a conta do dano, o fôlego, o laço do jogo, colisão, arquivos que conversam, TypeScript, telas em React, testes e Git."},
-  {nome: "Save, som, IA e 3D", ensina: "Salvar o jogo sem nunca perder o save, sons feitos de números, estados do gladiador, um inimigo que persegue, a cidade em 3D com three.js e como publicar o seu próprio site."},
-  {nome: "Programar com IA", ensina: "Ler código que você não escreveu, seguir um nome pelo projeto, entender erros em inglês, achar os bugs que a IA costuma criar, conferir sem confiar, ler um diff, pedir bem e revisar uma mudança."}
-];
-
-const PARTES_PY_INFO = [
-  {nome: "Primeiros passos", ensina: "print, comentários, variáveis, contas, f-strings, input, decisões com if/elif/else, a indentação (que no Python é obrigatória), while, for com range, listas, funções e um projeto: uma luta por turnos no texto."},
-  {nome: "Organizando dados", ensina: "Listas a fundo, dicionários (o gladiador inteiro numa variável), tuplas, laços em listas e dicionários, list comprehension, valores padrão, os módulos random e math, try/except, o save em JSON e um projeto: ranking e loja."},
-  {nome: "Ideias maiores", ensina: "Classes e objetos, herança com Cassius, Octavius e Helios, estados, desenho na tela de pixels, um mini jogo com as setas, testes com assert e, no fim, JavaScript e Python lado a lado."}
-];
+/* Escola do Código: as páginas INÍCIO, TRILHA (os cursos), CÓDIGO DO JOGO, GLOSSÁRIO e BOLETIM.
+   As páginas de curso, ano, bimestre, revisão, prova e diploma ficam em escola.js. */
 
 const Paginas = (() => {
 const visitaFeita = i => VS.feitos.includes(i);
-const licaoFeita = i => S.feitos.includes(i);
-const contaLicoes = (de, ate) => S.feitos.filter(i => i >= de && i <= ate).length;
+const licaoFeita = i => S.feitos.includes(i) || Escola.aulaFeita(Escola.aulaDaLicao(i));
 const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 const barra = (a, b) => `<div class="mini-barra" role="img" aria-label="${a} de ${b}"><i style="width:${pct(a, b)}%"></i></div>`;
-const tipoDaLicao = l => l.tipo === "quiz" ? "perguntas" : l.tipo === "react" ? "React" : l.tipo === "3d" ? "3D" : l.tela ? "tela de pixels" : "código";
 const slug = t => "termo-" + semAcento(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-/* a próxima lição a fazer: a atual, se não foi feita; senão a primeira que falta depois dela */
-function proximaLicao(){
-  if (!licaoFeita(S.atual)) return S.atual;
-  for (let k = 1; k <= L.length; k++) { const i = (S.atual + k) % L.length; if (!licaoFeita(i)) return i; }
-  return -1;
-}
-function proximaVisita(){
-  for (let k = 0; k < V.length; k++) { const i = (VS.atual + k) % V.length; if (!visitaFeita(i)) return i; }
-  return -1;
-}
-
-/* ================= OS CURSOS ================= */
-const CURSOS_INFO = [
-  {id: "js", nome: "JavaScript e TypeScript", sub: "A linguagem do Coliseu das IAs e da internet.", ensina: "Do zero até ler o código de verdade do jogo: variáveis, funções, a tela de pixels, React, 3D, save, testes e como revisar o que a IA escreve.", href: "#curso-js"},
-  {id: "py", nome: "Python", sub: "Python de verdade, rodando dentro do navegador.", ensina: "A linguagem mais usada para aprender, para ciência e para IA: print, input, listas, dicionários, classes, a tela de pixels e um mini jogo. E no fim, JavaScript e Python lado a lado.", href: "#curso-py"},
-  {id: "outras", nome: "Outras linguagens", breve: true, ensina: "Java, C#, Lua e outras. As mesmas ideias que você já sabe, com outras roupas."},
-  {id: "ia", nome: "Programar com IA", breve: true, ensina: "Um curso só sobre trabalhar com a IA em projetos inteiros: pedir bem, conferir, revisar e consertar."}
-];
-const licaoPyFeita = i => SP.feitos.includes(i);
-const contaPy = (de, ate) => SP.feitos.filter(i => i >= de && i <= ate).length;
-const feitasJs = () => S.feitos.filter(i => i >= 0 && i < L.length).length;
-const feitasPy = () => SP.feitos.filter(i => i >= 0 && i < LP.length).length;
-const tipoDaLicaoPy = l => l.tipo === "quiz" ? "perguntas" : l.anim || l.setas ? "jogo na tela" : l.tela ? "tela de pixels" : l.ent !== undefined ? "código com input" : "código";
-function proximaLicaoPy(){
-  if (!licaoPyFeita(SP.atual)) return SP.atual;
-  for (let k = 1; k <= LP.length; k++) { const i = (SP.atual + k) % LP.length; if (!licaoPyFeita(i)) return i; }
-  return -1;
-}
-/* um cartão grande de curso (o mesmo no INÍCIO e na TRILHA) */
-function cartaoCurso(c, ultimo){
-  if (c.breve) return `<article class="curso breve" aria-label="${esc(c.nome)}: em breve">
-    <span class="etapa">EM BREVE</span><h3>${esc(c.nome)}</h3><p>${esc(c.ensina)}</p>
-    <button class="bt" disabled>AINDA NÃO ABRIU</button></article>`;
-  const js = c.id === "js";
-  const partes = js ? PARTES.map((p, k) => ({n: PARTES_INFO[k].nome, tot: p.ate - p.de + 1, f: contaLicoes(p.de, p.ate), href: `#parte-${k + 1}`}))
-                    : PARTES_PY.map((p, k) => ({n: PARTES_PY_INFO[k].nome, tot: p.ate - p.de + 1, f: contaPy(p.de, p.ate), href: `#py-parte-${k + 1}`}));
-  const tot = js ? L.length : LP.length, f = js ? feitasJs() : feitasPy();
-  const prox = js ? proximaLicao() : proximaLicaoPy();
-  const cont = prox < 0 ? "" : `<a class="bt pri" href="${js ? "#licao-" : "#py-"}${prox + 1}">${f ? "CONTINUAR" : "COMEÇAR"}<span class="so-leitor"> o curso de ${esc(c.nome)}</span></a>`;
-  return `<article class="curso ${c.id === ultimo ? "agora" : ""}" aria-labelledby="tc-${c.id}">
-    <span class="etapa">CURSO · ${tot} LIÇÕES${c.id === ultimo ? " · VOCÊ PAROU AQUI" : ""}</span>
-    <h3 id="tc-${c.id}">${esc(c.nome)}</h3>
-    <p class="sub">${esc(c.sub)}</p>
-    <p>${esc(c.ensina)}</p>
-    <span class="quanto">${f} de ${tot} lições feitas</span>${barra(f, tot)}
-    <ul class="curso-partes">${partes.map((p, k) => `<li><a href="${p.href}"><span>Parte ${k + 1}: ${esc(p.n)}</span><small>${p.f} de ${p.tot}</small></a></li>`).join("")}</ul>
-    <div class="linha-bt">${cont}<a class="bt" href="${c.href}">VER AS LIÇÕES</a></div>
-  </article>`;
-}
-const cartaoJogo = () => { const nv = VS.feitos.length; return `<article class="curso jogo">
-    <span class="etapa">DEPOIS DO JAVASCRIPT: O JOGO DE VERDADE</span>
-    <h3>Código do jogo</h3>
-    <p>16 visitas aos arquivos de verdade do Coliseu das IAs: a luta, a pixel art, o save, a cidade 3D, os sons, os testes, a História e a publicação. Toque em cada linha para ver a explicação.</p>
-    <span class="quanto">${nv} de ${V.length} visitas feitas</span>${barra(nv, V.length)}
-    <div class="linha-bt"><a class="bt" href="#jogo">VER AS VISITAS</a></div>
-  </article>`; };
 
 /* ================= INÍCIO ================= */
 function inicio(){
-  const ultimo = cursoUltimo();
-  const nj = feitasJs(), npy = feitasPy();
-  const nv = VS.feitos.length, nd = D.filter(d => SD.feitos[d.id]).length;
-  let cont;
-  const n = proximaLicao(), np = proximaLicaoPy();
-  if (ultimo === "py" && np >= 0) cont = `<a class="bt claro continuar" href="#py-${np + 1}">${npy ? "CONTINUAR DE ONDE PAREI" : "COMEÇAR O PYTHON"}<small>Python · lição ${np + 1} · ${esc(LP[np].t)}</small></a>`;
-  else if (n >= 0) cont = `<a class="bt claro continuar" href="#licao-${n + 1}">${nj ? "CONTINUAR DE ONDE PAREI" : "COMEÇAR A PRIMEIRA LIÇÃO"}<small>JavaScript · lição ${n + 1} · ${esc(L[n].t)}</small></a>`;
-  else if (np >= 0) cont = `<a class="bt claro continuar" href="#py-${np + 1}">JAVASCRIPT COMPLETO: SIGA NO PYTHON<small>Python · lição ${np + 1} · ${esc(LP[np].t)}</small></a>`;
-  else { const v = proximaVisita(); cont = v >= 0 ? `<a class="bt claro continuar" href="#visita-${v + 1}">CURSOS COMPLETOS: SIGA NO CÓDIGO DO JOGO<small>Visita ${v + 1} · ${esc(V[v].t)}</small></a>` : `<a class="bt claro continuar" href="#desafios">TUDO FEITO! QUE TAL UM DESAFIO LIVRE?<small>${nd} de ${D.length} desafios feitos</small></a>`; }
+  const p = Escola.proximoPasso() || {href: "#trilha", titulo: "VER OS CURSOS", sub: ""};
+  const r = Escola.resumo(), nv = VS.feitos.length, nd = D.filter(d => SD.feitos[d.id]).length;
+  const comecou = Object.values(r).some(x => x.f);
+  const cont = `<a class="bt claro continuar" href="${p.href}">${comecou ? (p.titulo === "CONTINUAR" ? "CONTINUAR DE ONDE PAREI" : p.titulo) : "COMEÇAR O 1º ANO"}<small>${esc(p.sub)}</small></a>`;
   $("vInicio").innerHTML = `
   <div class="faixa heroi"><div class="wrap">
     <h1 tabindex="-1" data-titulo>Escola do Código</h1>
-    <p>Aprender a ler, escrever e conferir código, do zero, uma ideia de cada vez. Você lê, roda, muda as coisas e cumpre o desafio. Errar faz parte: o computador sempre te diz onde foi.</p>
-    <div class="linha-bt">${cont}<a class="bt vazado" href="#trilha">VER OS CURSOS</a></div>
-    <div class="resumo"><span>${nj} de ${L.length} lições de JavaScript</span><span>${npy} de ${LP.length} lições de Python</span><span>${nv} de ${V.length} visitas</span><span>${nd} de ${D.length} desafios</span></div>
+    <p>A sua escola de programação, do zero. Como uma escola de verdade: anos, bimestres, aulas, prática, testes, revisão e prova. Errar faz parte: o computador sempre te diz onde foi.</p>
+    <div class="linha-bt">${cont}<a class="bt vazado" href="#boletim">VER O BOLETIM</a></div>
+    <div class="resumo"><span>Fundamentos: ${r.fund.f} de ${r.fund.t} aulas</span><span>TypeScript: ${r.ts.f} de ${r.ts.t}</span><span>Python: ${r.py.f} de ${r.py.t}</span><span>${nd} de ${D.length} desafios</span></div>
   </div></div>
   <div class="wrap corpo">
     <section class="caixa-ia" aria-labelledby="tIdeia">
       <div>
-        <h2 id="tIdeia">A ideia desta escola</h2>
-        <p>No Coliseu das IAs, quem escreve a maior parte do código é a IA. Ela é a ferramenta principal, e isso não vai mudar. Mas quem decide o jogo é você. Para decidir bem, você precisa entender o que ela escreveu.</p>
-        <p>Você também vai escrever código aqui, porque é escrevendo que se aprende a ler. E não só numa linguagem: quem entende as ideias lê qualquer uma.</p>
+        <h2 id="tIdeia">Como esta escola funciona</h2>
+        <p>Todo mundo começa pelo <b>1º ano, Fundamentos</b>: as ideias que valem para qualquer linguagem. Cada aula mostra o exemplo em TypeScript, Python, Java e C++, e você escreve na que quiser.</p>
+        <p>Depois vêm os cursos: <b>TypeScript</b> (a linguagem do Coliseu) e <b>Python</b>, do 2º ao 4º ano. Java e C++ estão chegando.</p>
       </div>
       <div>
-        <p><b>Esta escola treina três coisas:</b></p>
+        <p><b>Em cada bimestre:</b></p>
         <ol>
-          <li><b>Ler código:</b> saber o que cada linha faz, até num arquivo que você nunca viu.</li>
-          <li><b>Achar bugs:</b> perceber quando algo está errado, e por quê.</li>
-          <li><b>Revisar o que a IA faz:</b> ler o diff, conferir com testes e pedir melhor.</li>
+          <li><b>Aulas</b> com exercício e um teste rápido no fim.</li>
+          <li><b>Prática:</b> exercícios sem explicação.</li>
+          <li><b>Revisão</b> do que você mais errou.</li>
+          <li><b>Prova</b> com tempo. Passa com 7. Se não der, tem recuperação.</li>
         </ol>
       </div>
     </section>
 
-    <h2 class="titulo-sec">O mapa dos cursos</h2>
-    <p class="sem">Comece pelo JavaScript: é a linguagem do Coliseu. O Python pode vir junto ou depois: as ideias são as mesmas e uma linguagem ajuda a entender a outra. O código do jogo não é trancado: dá para espiar a qualquer hora.</p>
-    <div class="cursos">${CURSOS_INFO.map(c => cartaoCurso(c, ultimo)).join("")}${cartaoJogo()}</div>
+    <h2 class="titulo-sec">Os cursos</h2>
+    ${Escola.paginaTrilha()}
 
-    <h2 class="titulo-sec">Fora da trilha</h2>
+    <h2 class="titulo-sec">Fora da sala de aula</h2>
     <div class="extras">
       <a href="#desafios"><b>Desafios livres</b><span>${D.length} pedidos sem resposta pronta, em três níveis, em JavaScript e em Python. Você faz do zero. ${nd} feitos.</span></a>
-      <a href="#caderno"><b>Caderno</b><span>Guarde os seus códigos com nome, em JavaScript ou Python, para abrir e rodar quando quiser.</span></a>
+      <a href="#caderno"><b>Caderno</b><span>Guarde os seus códigos com nome, em JavaScript ou Python, para abrir e rodar quando quiser. Nunca é apagado.</span></a>
       <a href="#glossario"><b>Glossário</b><span>${GLOS.length} palavras difíceis, por assunto, com tradução do inglês e exemplo.</span></a>
-      <a href="#progresso"><b>Progresso</b><span>Tudo o que você já fez, por curso. E como levar o progresso para outro aparelho.</span></a>
-      <a href="#inicio" data-acao="revisao"><b>Revisão de surpresa</b><span>A cada 3 lições aparecem 3 perguntas rápidas sobre o que você já fez. Ou abra quando quiser.</span></a>
+      <a href="#boletim"><b>Boletim</b><span>As suas notas de cada bimestre, os diplomas e como levar o progresso para outro aparelho.</span></a>
+      <a href="#jogo"><b>Código do jogo</b><span>${nv} de ${V.length} visitas ao código de verdade do Coliseu das IAs.</span></a>
+      <a href="#inicio" data-acao="revisao"><b>Revisão de surpresa</b><span>A cada 3 aulas aparecem 3 perguntas rápidas sobre o que você já fez. Ou abra quando quiser.</span></a>
     </div>
 
     <h2 class="titulo-sec">Usar como aplicativo</h2>
-    <p class="sem">No iPhone: abra no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. No Android: no Chrome, toque nos três pontinhos e em <b>Instalar app</b>. Depois da primeira visita, a escola funciona até sem internet (o Python fica guardado depois da primeira lição de Python). O progresso fica guardado neste aparelho; para levar para outro, use <a href="#progresso">Progresso</a>.</p>
+    <p class="sem">No iPhone: abra no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. No Android: no Chrome, toque nos três pontinhos e em <b>Instalar app</b>. Depois da primeira visita, a escola funciona até sem internet (o Python fica guardado depois da primeira vez que você roda Python). O progresso fica guardado neste aparelho; para levar para outro, use o <a href="#boletim">Boletim</a>.</p>
   </div>`;
 }
 
 /* ================= TRILHA: os cursos ================= */
 function trilhaPagina(){
-  const ultimo = cursoUltimo();
+  const r = Escola.resumo();
   $("vTrilha").innerHTML = `
   <div class="faixa"><div class="wrap">
     <h1 tabindex="-1" data-titulo>Trilha</h1>
-    <p>Os cursos da escola. Cada curso tem as suas partes e lições, com explicação, um editor para rodar o código e um desafio que confere sozinho.</p>
-    <p><b>${feitasJs()} de ${L.length} lições de JavaScript · ${feitasPy()} de ${LP.length} lições de Python.</b></p>
+    <p>Os cursos da escola. Cada curso tem anos, e cada ano tem 4 bimestres. O 1º ano, Fundamentos, é igual para todos e abre os outros.</p>
+    <p><b>Fundamentos: ${r.fund.f} de ${r.fund.t} aulas · TypeScript: ${r.ts.f} de ${r.ts.t} · Python: ${r.py.f} de ${r.py.t}.</b></p>
   </div></div>
   <div class="wrap corpo">
-    <div class="cursos">${CURSOS_INFO.map(c => cartaoCurso(c, ultimo)).join("")}${cartaoJogo()}</div>
-  </div>`;
-}
-
-/* ================= um CURSO: as partes e as lições ================= */
-function cursoJs(){
-  const tot = feitasJs(), atual = proximaLicao();
-  const blocos = PARTES.map((p, k) => {
-    const n = p.ate - p.de + 1, f = contaLicoes(p.de, p.ate);
-    const itens = L.slice(p.de, p.ate + 1).map((l, j) => {
-      const i = p.de + j, feita = licaoFeita(i);
-      const vs = V.map((v, vi) => vi).filter(vi => recomendadaDepois(vi) === i + 1);
-      return `<li class="${feita ? "feito" : ""} ${i === atual ? "atual" : ""}"><a href="#licao-${i + 1}"><span class="n">${i + 1}</span><span>${esc(l.t)}</span><small>${feita ? "<b>feita</b> · " : ""}${tipoDaLicao(l)}${vs.length ? " · libera " + vs.map(vi => "a visita " + (vi + 1)).join(" e ") : ""}</small></a></li>`;
-    }).join("");
-    const visitas = V.map((v, vi) => vi).filter(vi => { const r = recomendadaDepois(vi) - 1; return r >= p.de && r <= p.ate; });
-    return `<section class="bloco-parte" id="bloco-parte-${k + 1}" aria-labelledby="tParte${k + 1}">
-      <div class="cab-parte"><span class="etapa">PARTE ${k + 1} · LIÇÕES ${p.de + 1} A ${p.ate + 1}</span><h2 id="tParte${k + 1}">${esc(PARTES_INFO[k].nome)}</h2><span class="quanto">${f} de ${n}</span><p>${esc(PARTES_INFO[k].ensina)}</p>${barra(f, n)}</div>
-      <ol class="licoes-lista">${itens}</ol>
-      ${visitas.length ? `<p class="sem" style="margin-top:12px">No código do jogo, depois desta parte: ${visitas.map(vi => `<a href="#visita-${vi + 1}">visita ${vi + 1} (${esc(V[vi].t)})</a>`).join(", ")}.</p>` : ""}
-    </section>`;
-  }).join("");
-  $("vCurso").innerHTML = `
-  <div class="faixa"><div class="wrap">
-    <div class="migalha"><a href="#trilha">TRILHA</a> <span aria-hidden="true">›</span> CURSO</div>
-    <h1 tabindex="-1" data-titulo>JavaScript e TypeScript</h1>
-    <p>As ${L.length} lições, em 4 partes. Cada lição tem explicação, um editor para rodar o código e um desafio que confere sozinho.</p>
-    <div class="barra" aria-hidden="true"><i style="width:${pct(tot, L.length)}%"></i></div>
-    <p><b>${tot} de ${L.length} lições feitas.</b></p>
-  </div></div>
-  <div class="wrap corpo">
-    <nav class="chips" aria-label="Partes do curso">${PARTES.map((p, k) => `<a href="#parte-${k + 1}">PARTE ${k + 1}: ${esc(PARTES_INFO[k].nome.toUpperCase())}</a>`).join("")}<a href="#jogo">DEPOIS: CÓDIGO DO JOGO</a></nav>
-    ${blocos}
-  </div>`;
-}
-function cursoPy(){
-  const tot = feitasPy(), atual = proximaLicaoPy();
-  const blocos = PARTES_PY.map((p, k) => {
-    const n = p.ate - p.de + 1, f = contaPy(p.de, p.ate);
-    const itens = LP.slice(p.de, p.ate + 1).map((l, j) => {
-      const i = p.de + j, feita = licaoPyFeita(i);
-      return `<li class="${feita ? "feito" : ""} ${i === atual ? "atual" : ""}"><a href="#py-${i + 1}"><span class="n">${i + 1}</span><span>${esc(l.t)}</span><small>${feita ? "<b>feita</b> · " : ""}${tipoDaLicaoPy(l)}</small></a></li>`;
-    }).join("");
-    return `<section class="bloco-parte" id="bloco-py-parte-${k + 1}" aria-labelledby="tPyParte${k + 1}">
-      <div class="cab-parte"><span class="etapa">PARTE ${k + 1} · LIÇÕES ${p.de + 1} A ${p.ate + 1}</span><h2 id="tPyParte${k + 1}">${esc(PARTES_PY_INFO[k].nome)}</h2><span class="quanto">${f} de ${n}</span><p>${esc(PARTES_PY_INFO[k].ensina)}</p>${barra(f, n)}</div>
-      <ol class="licoes-lista">${itens}</ol>
-    </section>`;
-  }).join("");
-  $("vCurso").innerHTML = `
-  <div class="faixa"><div class="wrap">
-    <div class="migalha"><a href="#trilha">TRILHA</a> <span aria-hidden="true">›</span> CURSO</div>
-    <h1 tabindex="-1" data-titulo>Python</h1>
-    <p>As ${LP.length} lições, em 3 partes. É Python de verdade, rodando dentro do navegador: na primeira lição ele demora uns segundos para carregar, e depois fica guardado (funciona até sem internet).</p>
-    <div class="barra" aria-hidden="true"><i style="width:${pct(tot, LP.length)}%"></i></div>
-    <p><b>${tot} de ${LP.length} lições feitas.</b></p>
-  </div></div>
-  <div class="wrap corpo">
-    <nav class="chips" aria-label="Partes do curso">${PARTES_PY.map((p, k) => `<a href="#py-parte-${k + 1}">PARTE ${k + 1}: ${esc(PARTES_PY_INFO[k].nome.toUpperCase())}</a>`).join("")}<a href="#desafios">DESAFIOS DE PYTHON</a></nav>
-    ${blocos}
+    ${Escola.paginaTrilha()}
   </div>`;
 }
 
@@ -299,7 +166,7 @@ function revisaoNumeros(){
 function exportar(){
   const dados = {};
   for (const k of Object.values(CHAVES)) { try { const v = localStorage.getItem(k); if (v !== null) dados[k] = JSON.parse(v); } catch(e) {} }
-  return JSON.stringify({escola: "escola-do-codigo", versao: 1, quando: new Date().toISOString(), dados}, null, 1);
+  return JSON.stringify({escola: "escola-do-codigo", versao: 2, quando: new Date().toISOString(), dados}, null, 1);
 }
 function validarImport(txt){
   let o; try { o = JSON.parse(txt); } catch(e) { return "Esse texto não é um progresso da escola (não consegui ler). Copie o texto inteiro, do { até o }."; }
@@ -307,35 +174,30 @@ function validarImport(txt){
   const validas = Object.values(CHAVES), dados = {};
   for (const [k, v] of Object.entries(o.dados)) if (validas.includes(k) && v && typeof v === "object" && !Array.isArray(v)) dados[k] = v;
   if (!Object.keys(dados).length) return "Esse progresso está vazio: não tem nada para importar.";
-  return {dados, quando: o.quando};
+  return {dados, quando: o.quando, versao: o.versao || 1};
 }
 function progresso(){
-  const nl = S.feitos.filter(i => i < L.length).length, nv = VS.feitos.length, nd = D.filter(d => SD.feitos[d.id]).length, rv = revisaoNumeros();
-  const porParte = PARTES.map((p, k) => { const n = p.ate - p.de + 1, f = contaLicoes(p.de, p.ate); return `<div class="item"><span>Parte ${k + 1}: ${esc(PARTES_INFO[k].nome)}</span><small>${f} de ${n}</small>${barra(f, n)}</div>`; }).join("");
-  const porPartePy = PARTES_PY.map((p, k) => { const n = p.ate - p.de + 1, f = contaPy(p.de, p.ate); return `<div class="item"><span>Parte ${k + 1}: ${esc(PARTES_PY_INFO[k].nome)}</span><small>${f} de ${n}</small>${barra(f, n)}</div>`; }).join("");
-  const npy = feitasPy();
+  const nv = VS.feitos.length, nd = D.filter(d => SD.feitos[d.id]).length, rv = revisaoNumeros();
   const porGrupo = GRUPOS_VISITAS.map(g => { const f = g.v.filter(n => visitaFeita(n - 1)).length; return `<div class="item"><span>${esc(g.t)}</span><small>${f} de ${g.v.length}</small>${barra(f, g.v.length)}</div>`; }).join("");
   const porNivel = [1, 2, 3].map(nv2 => { const l = D.filter(d => d.nivel === nv2), f = l.filter(d => SD.feitos[d.id]).length; return `<div class="item"><span>${NIVEL[nv2][0].toUpperCase() + NIVEL[nv2].slice(1)}</span><small>${f} de ${l.length}</small>${barra(f, l.length)}</div>`; }).join("");
   let imp = "";
   if (importPendente) imp = `<div class="confirma" role="alert"><p>Trocar o progresso deste aparelho pelo importado${importPendente.quando ? " (exportado em " + esc(new Date(importPendente.quando).toLocaleDateString("pt-BR")) + ")" : ""}? O que está aqui agora será substituído.</p><div class="linha-bt"><button class="bt pri" data-p="impSim">SIM, IMPORTAR</button><button class="bt" data-p="impNao">NÃO</button></div></div>`;
   let apagar = `<button class="bt" data-p="apagar">APAGAR O PROGRESSO</button>`;
-  if (pedeApagarTudo) apagar = `<div class="confirma" role="alert"><p>Apagar as lições (dos dois cursos), visitas, desafios e revisões feitas neste aparelho? Não dá para desfazer. Dica: exporte antes, para guardar uma cópia.</p><label><input type="checkbox" id="apagarCaderno"> Apagar também o caderno (os seus códigos guardados)</label><div class="linha-bt"><button class="bt pri" data-p="apagarSim">SIM, APAGAR</button><button class="bt" data-p="apagarNao">NÃO</button></div></div>`;
+  if (pedeApagarTudo) apagar = `<div class="confirma" role="alert"><p>Apagar as aulas, notas, provas, diplomas, visitas, desafios e revisões feitas neste aparelho? Não dá para desfazer. Dica: exporte antes, para guardar uma cópia.</p><label><input type="checkbox" id="apagarCaderno"> Apagar também o caderno (os seus códigos guardados)</label><div class="linha-bt"><button class="bt pri" data-p="apagarSim">SIM, APAGAR</button><button class="bt" data-p="apagarNao">NÃO</button></div></div>`;
   $("vProgresso").innerHTML = `
   <div class="faixa"><div class="wrap">
-    <h1 tabindex="-1" data-titulo>Progresso</h1>
-    <p>Tudo o que você já fez. O progresso fica guardado neste navegador, neste aparelho. Para levar para outro aparelho, exporte aqui e importe lá.</p>
+    <h1 tabindex="-1" data-titulo>Boletim</h1>
+    <p>As suas notas de cada curso, ano e bimestre, os diplomas e tudo o que você já fez. Fica guardado neste navegador, neste aparelho. Para levar para outro aparelho, exporte aqui e importe lá.</p>
   </div></div>
   <div class="wrap corpo">
+    ${Escola.htmlBoletim()}
+    <h2 class="titulo-sec">Fora da sala de aula</h2>
     <div class="num-grande">
-      <div><b>${nl}/${L.length}</b>lições de JavaScript</div>
-      <div><b>${npy}/${LP.length}</b>lições de Python</div>
       <div><b>${nv}/${V.length}</b>visitas ao jogo</div>
       <div><b>${nd}/${D.length}</b>desafios livres</div>
-      <div><b>${rv.certas}/${rv.n}</b>respostas certas na revisão</div>
+      <div><b>${rv.certas}/${rv.n}</b>respostas certas na revisão de surpresa</div>
       <div><b>${SC.itens.length}</b>${SC.itens.length === 1 ? "código no caderno" : "códigos no caderno"}</div>
     </div>
-    <section class="painel" aria-labelledby="pp1"><h2 id="pp1">Curso de JavaScript e TypeScript, por parte</h2><div class="barras">${porParte}</div></section>
-    <section class="painel" aria-labelledby="pp1b"><h2 id="pp1b">Curso de Python, por parte</h2><div class="barras">${porPartePy}</div></section>
     <section class="painel" aria-labelledby="pp2"><h2 id="pp2">Código do jogo, por assunto</h2><div class="barras">${porGrupo}</div></section>
     <section class="painel" aria-labelledby="pp3"><h2 id="pp3">Desafios livres, por nível</h2><div class="barras">${porNivel}</div></section>
     <section class="painel" aria-labelledby="pp4"><h2 id="pp4">Levar o progresso para outro aparelho</h2>
@@ -388,14 +250,16 @@ document.addEventListener("click", e => {
     const r = importPendente; importPendente = null; let ok = true;
     for (const [k, v] of Object.entries(r.dados)) ok = gravar(k, v) && ok;
     if (!ok) { progresso(); msg("Não consegui guardar neste navegador.", false); return; }
-    location.hash = "#progresso"; location.reload();
+    /* progresso antigo (sem a escola de anos): a escola refaz a migração a partir das lições importadas */
+    if (!r.dados[CHAVES.escola]) { try { localStorage.removeItem(CHAVES.escola); } catch(x) {} }
+    location.hash = "#boletim"; location.reload();
   }
   else if (a === "apagar") { pedeApagarTudo = true; progresso(); const s = document.querySelector('#vProgresso [data-p="apagarNao"]'); if (s) s.focus(); }
   else if (a === "apagarNao") { pedeApagarTudo = false; progresso(); }
   else if (a === "apagarSim") {
     const caderno = $("apagarCaderno") && $("apagarCaderno").checked;
     for (const k of Object.values(CHAVES)) if (k !== CHAVES.caderno || caderno) { try { localStorage.removeItem(k); } catch(x) {} }
-    pedeApagarTudo = false; location.hash = "#progresso"; location.reload();
+    pedeApagarTudo = false; location.hash = "#boletim"; location.reload();
   }
 });
 document.addEventListener("change", e => {
@@ -407,8 +271,8 @@ document.addEventListener("change", e => {
 /* o cartão da revisão no início */
 document.addEventListener("click", e => {
   const b = e.target.closest('[data-acao="revisao"]'); if (!b) return;
-  e.preventDefault(); abrirRevisao(faltamResp() ? "As perguntas que ficaram para depois:" : "Três perguntas rápidas sobre lições que você já fez.");
+  e.preventDefault(); abrirRevisao(faltamResp() ? "As perguntas que ficaram para depois:" : "Três perguntas rápidas sobre aulas que você já fez.");
 });
 
-return {inicio, trilha: trilhaPagina, cursoJs, cursoPy, jogo, glossario, progresso};
+return {inicio, trilha: trilhaPagina, jogo, glossario, progresso};
 })();

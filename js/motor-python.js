@@ -222,7 +222,7 @@ async function rodarPython(my){
     conferirPython(ctx());
   }
 }
-function conferirPython(x){ if (MODO === "py") conferirPy(x); else conferirOutro(x); }
+function conferirPython(x){ if (MODO === "escola") return Escola.conferir(x); if (MODO === "py") conferirPy(x); else conferirOutro(x); }
 
 /* o botão PARAR */
 $("bparar").onclick = () => {
@@ -300,4 +300,4 @@ async function conferirPy(x){
 }
 const ehPython = () => { const li = cur(); return !!(li && li.lang === "py"); };
 
-$("entradas").addEventListener("input", e => { if (MODO === "py") { SP.ent[SP.atual] = e.target.value; salvarPy(); } });
+$("entradas").addEventListener("input", e => { if (MODO === "escola") Escola.guardarEntradas(e.target.value); else if (MODO === "py") { SP.ent[SP.atual] = e.target.value; salvarPy(); } });

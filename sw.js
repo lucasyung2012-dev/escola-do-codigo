@@ -1,14 +1,14 @@
 /* Escola do Código: o service worker. Guarda o site no aparelho para funcionar sem internet depois da primeira visita.
    Ao mudar qualquer arquivo do site, troque a VERSAO para todo mundo receber a versão nova. */
-const VERSAO = "escola-2026-12-20c";
+const VERSAO = "escola-2026-12-20-anos1";
 const FONTES = "escola-fontes-v1";
 /* o Python (Pyodide, uns 14 MB) fica numa gaveta separada: só é baixado na primeira lição de Python
    e não é apagado quando a VERSAO muda. Troque este nome só se trocar a versão do Pyodide. */
 const PYODIDE = "escola-pyodide-0.26.4";
 const ARQUIVOS = [
   "./", "index.html", "estilo.css", "manifest.webmanifest",
-  "js/util.js", "js/dados-licoes.js", "js/dados-python.js", "js/dados-desafios.js", "js/dados-revisao.js", "js/dados-visitas.js", "js/dados-glossario.js",
-  "js/motor.js", "js/motor-python.js", "js/python-worker.js", "js/revisao.js", "js/visitas.js", "js/paginas.js", "js/rotas.js",
+  "js/util.js", "js/dados-licoes.js", "js/dados-python.js", "js/dados-desafios.js", "js/dados-revisao.js", "js/dados-visitas.js", "js/dados-glossario.js", "js/dados-fundamentos.js", "js/dados-anos.js",
+  "js/motor.js", "js/motor-python.js", "js/python-worker.js", "js/revisao.js", "js/visitas.js", "js/escola.js", "js/paginas.js", "js/rotas.js",
   "icones/icone-192.png", "icones/icone-512.png", "icones/icone-32.png", "icones/apple-touch-icon.png",
   "libs/react.production.min.js", "libs/react-dom.production.min.js", "libs/babel.min.js", "libs/three.min.js"
 ];

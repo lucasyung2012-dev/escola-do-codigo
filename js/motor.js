@@ -236,6 +236,7 @@ async function rodarReact(my){
 
 /* ---------- conferir ---------- */
 async function conferir(x){
+  if (MODO === "escola") return Escola.conferir(x);
   if (MODO === "py") return conferirPy(x);
   if (MODO !== "licao") return conferirOutro(x);
   const li = L[S.atual], i = S.atual, av = $("aviso");
@@ -255,13 +256,13 @@ async function conferir(x){
 
 /* ---------- quiz ---------- */
 /* o quiz serve para as lições de JavaScript (S) e de Python (SP) */
-const quizLi = () => MODO === "py" ? LP[SP.atual] : L[S.atual];
-const quizEst = () => MODO === "py" ? SP : S;
+const quizLi = () => MODO === "escola" ? Escola.licao() : MODO === "py" ? LP[SP.atual] : L[S.atual];
+const quizEst = () => MODO === "escola" ? Escola.quizEst() : MODO === "py" ? SP : S;
 function montarQuiz(){
   const E = quizEst(), li = quizLi(), f = $("quiz"), salvo = E.quiz[E.atual] || {};
   f.innerHTML = li.q.map((q, k) => `<fieldset><legend>${k+1}. ${q.p}</legend>${q.o.map((o, j) => `<label><input type="radio" name="q${k}" value="${j}" ${salvo[k] === j ? "checked" : ""}><span>${o}</span></label>`).join("")}<p class="fb" id="fb${k}"></p></fieldset>`).join("") + `<button type="submit" class="conf">CONFERIR</button>`;
 }
-$("quiz").addEventListener("change", e => { if (e.target.name) { const E = quizEst(), k = +e.target.name.slice(1); (E.quiz[E.atual] = E.quiz[E.atual] || {})[k] = +e.target.value; if (E === SP) salvarPy(); else salvar(); } });
+$("quiz").addEventListener("change", e => { if (e.target.name) { const E = quizEst(), k = +e.target.name.slice(1); (E.quiz[E.atual] = E.quiz[E.atual] || {})[k] = +e.target.value; if (E === SP) salvarPy(); else if (MODO === "escola") Escola.salvar(); else salvar(); } });
 $("quiz").addEventListener("submit", e => {
   e.preventDefault();
   const E = quizEst(), li = quizLi(), r = E.quiz[E.atual] || {}; let certas = 0;
@@ -330,13 +331,14 @@ const prefixo = () => MODO === "py" ? "#py-" : "#licao-";
 const estLicao = () => MODO === "py" ? SP : S;
 const liAtual = () => MODO === "py" ? LP[SP.atual] : L[S.atual];
 const salvarLicao = () => MODO === "py" ? salvarPy() : salvar();
-$("trilha").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) irPara(prefixo() + (+b.dataset.i + 1)); });
+$("trilha").addEventListener("click", e => { const d = e.target.closest("button[data-ir]"); if (d) { irPara(d.dataset.ir); return; } const b = e.target.closest("button[data-i]"); if (b) irPara(prefixo() + (+b.dataset.i + 1)); });
 $("rodar").onclick = rodar;
-$("ant").onclick = () => irPara(prefixo() + estLicao().atual);
-$("prox").onclick = () => irPara(prefixo() + (estLicao().atual + 2));
-$("bzerar").onclick = () => { const E = estLicao(); delete E.cod[E.atual]; if (E === SP) delete SP.ent[SP.atual]; salvarLicao(); if (E === SP) abrirPy(SP.atual); else abrir(S.atual); };
-$("bdica").onclick = () => { $("extra").innerHTML = `<div class="dica"><b>Dica:</b> ${esc(liAtual().dica)}</div>`; };
+$("ant").onclick = () => { if (MODO === "escola") { if ($("ant").dataset.ir) irPara($("ant").dataset.ir); return; } irPara(prefixo() + estLicao().atual); };
+$("prox").onclick = () => { if (MODO === "escola") { if ($("prox").dataset.ir) irPara($("prox").dataset.ir); return; } irPara(prefixo() + (estLicao().atual + 2)); };
+$("bzerar").onclick = () => { if (MODO === "escola") return Escola.zerar(); const E = estLicao(); delete E.cod[E.atual]; if (E === SP) delete SP.ent[SP.atual]; salvarLicao(); if (E === SP) abrirPy(SP.atual); else abrir(S.atual); };
+$("bdica").onclick = () => { if (MODO === "escola") return Escola.dica(); $("extra").innerHTML = `<div class="dica"><b>Dica:</b> ${esc(liAtual().dica)}</div>`; };
 $("bresp").onclick = () => {
+  if (MODO === "escola") return Escola.verResposta();
   const li = liAtual();
   $("extra").innerHTML = `<div class="resp"><pre>${esc(li.r)}</pre><button id="usar">USAR ESTA RESPOSTA</button></div>`;
   $("usar").onclick = () => { const E = estLicao(); $("codigo").value = li.r; E.cod[E.atual] = li.r; salvarLicao(); if (MODO === "py") conferirCaixaEntradas(); rodar(); };
@@ -344,7 +346,8 @@ $("bresp").onclick = () => {
 $("codigo").addEventListener("input", e => {
   const v = e.target.value;
   if (typeof conferirCaixaEntradas === "function") conferirCaixaEntradas();
-  if (MODO === "py") { SP.cod[SP.atual] = v; salvarPy(); }
+  if (MODO === "escola") Escola.guardarCodigo(v);
+  else if (MODO === "py") { SP.cod[SP.atual] = v; salvarPy(); }
   else if (MODO === "licao") { S.cod[S.atual] = v; salvar(); }
   else if (MODO === "desafio") { SD.cod[SD.atual] = v; gravar(KD, SD); }
   else { rasc[SC.atual || "_novo"] = v; estadoCaderno(); }
@@ -387,6 +390,7 @@ const pontos = m => [...m.keys()].map(k => k.split(",").map(Number));
 /* ---------- modos ---------- */
 let MODO = "licao";
 function cur(){
+  if (MODO === "escola") return Escola.licao();
   if (MODO === "py") return LP[SP.atual];
   if (MODO === "desafio") return D[idxDesafio()];
   if (MODO === "caderno") { const it = itemCaderno(); const tipo = it ? it.tipo : "js"; return tipo === "react" || tipo === "3d" ? {tipo} : tipo === "py" ? {tela:1, setas:1, lang:"py"} : {tela:1, setas:1}; }
@@ -395,8 +399,9 @@ function cur(){
 function entrarModo(m){
   if (MODO !== m) pararTudo();
   MODO = m; document.body.dataset.modo = m;
+  if (m !== "escola") delete document.body.dataset.esc;
   $("texto").setAttribute("aria-live", m === "licao" ? "polite" : "off");
-  const licao = m === "licao" || m === "py";
+  const licao = m === "licao" || m === "py" || m === "escola";
   $("trilhaLab").hidden = !licao; $("navLicoes").hidden = !licao;
   $("caixaEntradas").hidden = true; $("bparar").hidden = true;
   if (m === "desafio") $("labMigalha").innerHTML = `DESAFIO LIVRE <span class="conta">${D.filter(x => SD.feitos[x.id]).length} de ${D.length} feitos</span>`;
@@ -564,7 +569,8 @@ $("bnovoC").onclick = () => novoCaderno("js");
 $("bnovoPy").onclick = () => novoCaderno("py");
 $("bguardar").onclick = () => {
   let nome, tipo;
-  if (MODO === "licao") { const li = L[S.atual]; nome = "Lição " + (S.atual + 1) + ": " + li.t; tipo = li.tipo === "react" || li.tipo === "3d" ? li.tipo : "js"; }
+  if (MODO === "escola") { const n = Escola.nomeCaderno(); if (!n) return; nome = n.nome; tipo = n.tipo; }
+  else if (MODO === "licao") { const li = L[S.atual]; nome = "Lição " + (S.atual + 1) + ": " + li.t; tipo = li.tipo === "react" || li.tipo === "3d" ? li.tipo : "js"; }
   else if (MODO === "py") { const li = LP[SP.atual]; nome = "Python, lição " + (SP.atual + 1) + ": " + li.t; tipo = "py"; }
   else if (MODO === "desafio") { const d = D[idxDesafio()]; nome = "Desafio: " + d.t; tipo = d.lang === "py" ? "py" : d.tipo || "js"; }
   else return;

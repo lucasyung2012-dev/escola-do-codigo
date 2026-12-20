@@ -8,7 +8,8 @@ const CHAVES = {
   revisao: "escola-revisao-v1",
   jogo: "escola-jogo-v1",
   python: "escola-python-v1",
-  cursos: "escola-cursos-v1"
+  cursos: "escola-cursos-v1",
+  escola: "escola-anos-v1"
 };
 
 function eq(a, b){ try { return JSON.stringify(a) === JSON.stringify(b); } catch(e) { return false; } }

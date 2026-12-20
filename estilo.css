@@ -414,3 +414,98 @@ body[data-modo=licao] .so-licao,body[data-modo=desafio] .so-desafio,body[data-mo
 @media (max-width:520px){body{font-size:16px}.cod{font-size:13px}.ln .nn{width:5.5ch;padding-right:8px}.faixa{padding-block:18px 16px}}
 @media (prefers-reduced-motion:reduce){.barra i{transition:none}}
 [data-titulo]:focus{outline:none}
+
+/* ---------- 10. a escola: anos, bimestres, aulas, teste rápido, revisão, prova, boletim, diploma ---------- */
+body[data-modo=escola] .so-licao{display:inline-block}
+body[data-modo=escola][data-esc=provaex] #bdica,body[data-modo=escola][data-esc=provaex] #bresp,body[data-modo=escola][data-esc=provaex] #bguardar,body[data-modo=escola][data-esc=pratica] #bresp{display:none}
+.abas{margin:0 0 14px}
+.abas-bt{display:flex;flex-wrap:wrap;gap:4px}
+.abas-bt button{min-height:44px;padding:0 14px;border:3px solid var(--ink);border-bottom:0;background:var(--card);color:var(--ink);font:700 15px "Pixelify Sans",monospace;cursor:pointer;border-radius:0}
+.abas-bt button[aria-selected=true]{background:var(--code);color:var(--gold);border-color:#000}
+.abas pre{margin:0!important}
+.escolha-ling{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:2px solid #ffffff40}
+.escolha-ling span{font-weight:800}
+.escolha-ling .bt{border-color:#fff;background:transparent;color:#fff}
+.escolha-ling .bt[aria-pressed=true]{background:#fff;color:var(--tealbg);border-color:#fff}
+.nota-pratica{margin-top:12px}
+.teste-rapido{margin-top:18px;border-top:4px solid var(--ink);padding-top:12px}
+.teste-rapido h3{font-size:24px;margin-bottom:4px}
+.teste-rapido .sem{margin:0 0 10px}
+.q-cod{background:var(--code);color:var(--codeink);font:14px/1.5 "JetBrains Mono",monospace;padding:10px 12px;margin:0 0 8px;overflow-x:auto;white-space:pre;border-left:5px solid var(--gold)}
+.q-cod code{color:inherit;background:none;padding:0;font-weight:400}
+.rq.ok{border-color:var(--ok)}
+.sit{display:inline-block;font:700 12px "Pixelify Sans",monospace;padding:2px 7px;border:2px solid currentColor;vertical-align:middle;background:var(--card);color:var(--soft);letter-spacing:.02em}
+.faixa .sit{background:#fff8ec}
+.sit-aprovado{color:var(--ok)}
+.sit-recuperacao{color:#b36b00}
+.sit-repetindo,.sit-reprovado{color:var(--red)}
+.sit-cursando{color:var(--teal)}
+.sit-trancado,.sit-breve{color:var(--soft)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .faixa .sit{background:var(--card)}}
+:root[data-theme=dark] .faixa .sit{background:var(--card)}
+.sem-faixa{font-size:14px;opacity:.9}
+.bims{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.bim{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:10px 12px;background:var(--card);border:3px solid var(--line);color:var(--ink);text-decoration:none;font-weight:400}
+.bim .etapa{font:700 13px "Pixelify Sans",monospace;color:var(--red);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bim b{font:700 18px "Pixelify Sans",monospace}
+.bim small{color:var(--soft);font-size:14px}
+.bim.aprovado{border-color:var(--ok)}
+.bim.recuperacao{border-color:#b36b00}
+.bim.trancado,.bim.breve{border-style:dashed;opacity:.8}
+a.bim:hover{border-color:var(--ink)}
+.cab-parte h2 a{color:inherit;text-decoration:none}
+.calc{font:600 15px/1.5 "JetBrains Mono",monospace;background:var(--bg);border:2px dashed var(--line);padding:8px 10px;overflow-wrap:anywhere}
+.aviso-construcao{background:var(--card);border:3px dashed var(--gold);padding:10px 14px;margin:0 0 18px}
+.painel ul{margin:0 0 10px;padding-left:22px}
+.painel li{margin:0 0 6px}
+.gentil{border-color:var(--teal);box-shadow:6px 6px 0 var(--tealbg)}
+.gentil h2{color:var(--teal)}
+.hist{margin:0;padding-left:22px}
+.hist small{color:var(--soft)}
+.trancado-txt{font-weight:700;color:var(--soft);font-size:15px;align-self:center}
+.rev-cods,.prova-cods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.rev-cod,.prova-cod{background:var(--card);border:3px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.rev-cod.ok{border-color:var(--ok)}
+.rev-cod h3,.prova-cod h3{font-size:20px}
+.rev-cod p,.prova-cod p{margin:0}
+.rev-cod pre{background:var(--code);color:var(--codeink);font:14px/1.5 "JetBrains Mono",monospace;padding:10px 12px;margin:0;overflow-x:auto}
+.rev-cod .bt,.prova-cod .bt{align-self:flex-start}
+.prova-cod .etapa{font:700 13px "Pixelify Sans",monospace;color:var(--red)}
+.prova-cod .est{font-weight:800;color:var(--soft)}
+.prova-cod .est.ok{color:var(--ok)}.prova-cod .est.nao{color:var(--red)}
+.resultado{padding-left:22px;margin:0 0 10px}
+.resultado li{margin:0 0 10px}
+.resultado li.certo b{color:var(--ok)}.resultado li.errado b{color:var(--red)}
+.resultado small{color:var(--soft)}
+.cronometro{position:fixed;z-index:55;right:max(12px,env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));background:var(--gold);color:#2b1d14;border:3px solid #2b1d14;padding:6px 12px;font:700 16px "Pixelify Sans",monospace;box-shadow:4px 4px 0 #0005;display:flex;gap:8px;align-items:center}
+.cronometro b{font-size:22px}
+.cronometro.pouco{background:var(--redbg);color:#fff}
+@media (max-width:959.98px){.cronometro{top:auto;bottom:calc(var(--barra-cel) + 12px + env(safe-area-inset-bottom,0px))}}
+.boletim h2 small{font:400 15px Nunito,sans-serif;color:var(--soft)}
+.bol-ano{margin:0 0 16px}
+.bol-ano h3{font-size:20px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bol-ano h3 a{color:var(--ink)}
+.bol-bims{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bol-bim{background:var(--bg);border:2px solid var(--line);padding:8px 10px}
+.bol-bim>a{color:var(--ink)}
+.bol-notas{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px}
+.bol-notas span{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);padding:4px 8px;font:700 18px "Pixelify Sans",monospace}
+.bol-notas small{font:400 12px Nunito,sans-serif;color:var(--soft)}
+.bol-bim details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--teal)}
+.bol-final{margin:8px 0 0;font-size:15px}
+.dips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.dips a{display:flex;flex-direction:column;min-height:52px;justify-content:center;padding:8px 12px;border:3px solid var(--gold);background:var(--bg);color:var(--ink);text-decoration:none}
+.dips small{color:var(--soft);font-weight:400}
+.diploma{max-width:720px;margin:0 auto;background:#fffaf0;color:#2b1d14;border:6px double #c98a12;outline:4px solid #2b1d14;outline-offset:4px;padding:22px 18px 26px;text-align:center}
+.diploma p{margin:6px 0}
+.dip-topo{display:flex;justify-content:center;align-items:flex-end;gap:6px;flex-wrap:nowrap}
+.dip-topo svg{max-width:30%;height:auto}
+.diploma h2{font-size:clamp(34px,7vw,54px);color:#a8321f;margin:4px 0 8px;letter-spacing:.04em}
+.dip-escola{font:700 16px "Pixelify Sans",monospace;letter-spacing:.14em;color:#1f6f6b}
+.dip-nome{font:700 clamp(28px,6vw,44px) "Pixelify Sans",monospace;border-bottom:3px solid #2b1d14;display:inline-block;padding:0 12px;margin:6px 0 10px!important;overflow-wrap:anywhere}
+.dip-nota{font:700 40px "Pixelify Sans",monospace;color:#a8321f}
+.dip-data{font-weight:700}
+.dip-ass{font-style:italic;color:#6e5646}
+@media print{.menu,.topo-cel,.faixa,.painel,.cronometro,.folha{display:none!important}body{padding:0!important;background:#fff}}
+.curso-partes a{flex-wrap:wrap}
+.curso-partes a small{white-space:normal;text-align:right;margin-left:auto}
