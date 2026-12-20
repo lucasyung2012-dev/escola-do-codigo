@@ -1,0 +1,17 @@
+{
+  "name": "Escola do Código",
+  "short_name": "Escola",
+  "description": "Aprender a ler, escrever e revisar código do zero, em português, com o jogo Coliseu das IAs.",
+  "lang": "pt-BR",
+  "start_url": "./#inicio",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4e6c8",
+  "theme_color": "#8f2a1a",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escola do Código</title>
+<meta name="description" content="Escola do Código: aprender a ler, escrever e revisar código do zero, em português, com 50 lições, desafios, glossário e visitas ao código de verdade do jogo Coliseu das IAs.">
+<meta name="theme-color" content="#8f2a1a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#5e1d12" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/icone-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Escola">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<script defer src="js/util.js"></script>
+<script defer src="js/dados-licoes.js"></script>
+<script defer src="js/dados-desafios.js"></script>
+<script defer src="js/dados-revisao.js"></script>
+<script defer src="js/dados-visitas.js"></script>
+<script defer src="js/dados-glossario.js"></script>
+<script defer src="js/motor.js"></script>
+<script defer src="js/revisao.js"></script>
+<script defer src="js/visitas.js"></script>
+<script defer src="js/paginas.js"></script>
+<script defer src="js/rotas.js"></script>
+</head>
+<body data-modo="licao">
+<a class="pular" href="#conteudo" id="pular">Pular para o conteúdo</a>
+
+<!-- celular: barra de cima com o nome e a REVISÃO -->
+<header class="topo-cel">
+  <a class="marca" href="#inicio"><img src="icones/icone-192.png" alt="" width="30" height="30">Escola do Código</a>
+  <button class="brev" data-brev aria-haspopup="dialog">REVISÃO<span data-brev-n hidden></span></button>
+</header>
+
+<!-- o menu: lateral no PC, barra de baixo no celular -->
+<nav class="menu" aria-label="Menu da escola">
+  <a class="marca" href="#inicio"><img src="icones/icone-192.png" alt="" width="36" height="36">Escola do Código</a>
+  <ul>
+    <li><a href="#inicio" data-menu="inicio"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M3 0h1v1h-1zM4 0h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1z"/></svg><span>INÍCIO</span></a></li>
+    <li><a href="#trilha" data-menu="trilha"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M0 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg><span>TRILHA</span></a></li>
+    <li><a href="#jogo" data-menu="jogo"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0h1v1h-1zM2 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/></svg><span class="so-pc">CÓDIGO DO JOGO</span><span class="so-cel">JOGO</span></a></li>
+    <li><a href="#desafios" data-menu="desafios"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M3 0h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1z"/></svg><span>DESAFIOS</span></a></li>
+    <li class="extra"><a href="#caderno" data-menu="caderno"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/></svg><span>CADERNO</span></a></li>
+    <li class="extra"><a href="#glossario" data-menu="glossario"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1h1v1h-1zM2 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/></svg><span>GLOSSÁRIO</span></a></li>
+    <li class="extra"><a href="#progresso" data-menu="progresso"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M5 1h1v1h-1zM6 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z"/></svg><span>PROGRESSO</span></a></li>
+    <li class="so-cel"><button class="item" id="bMais" aria-expanded="false" aria-controls="folhaMais"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M0 3h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1z"/></svg><span>MAIS</span></button></li>
+  </ul>
+  <button class="brev so-pc" data-brev aria-haspopup="dialog">REVISÃO<span data-brev-n hidden></span></button>
+  <p class="dica-menu so-pc">A revisão faz 3 perguntas sobre lições que você já fez.</p>
+</nav>
+
+<!-- celular: o que não cabe na barra de baixo -->
+<div class="folha" id="folhaMais" hidden>
+  <ul>
+    <li><a href="#caderno" data-menu="caderno"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/></svg>CADERNO</a></li>
+    <li><a href="#glossario" data-menu="glossario"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1h1v1h-1zM2 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/></svg>GLOSSÁRIO</a></li>
+    <li><a href="#progresso" data-menu="progresso"><svg viewBox="0 0 8 8" aria-hidden="true"><path d="M5 1h1v1h-1zM6 1h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z"/></svg>PROGRESSO</a></li>
+  </ul>
+  <p class="rodape">A REVISÃO fica no alto da tela, ao lado do nome da escola.</p>
+</div>
+
+<main id="conteudo" tabindex="-1">
+
+  <!-- INÍCIO: o mapa do curso (montado por paginas.js) -->
+  <section id="vInicio" data-view="inicio" hidden></section>
+
+  <!-- TRILHA: as 4 partes e as 50 lições (montado por paginas.js) -->
+  <section id="vTrilha" data-view="trilha" hidden></section>
+
+  <!-- LIÇÃO, DESAFIO LIVRE e CADERNO: o mesmo laboratório (motor.js) -->
+  <section id="vLab" data-view="lab" hidden>
+    <div class="faixa"><div class="wrap">
+      <div class="migalha" id="labMigalha"></div>
+      <div id="trilhaLab">
+        <div class="trilha" id="trilha"></div>
+        <div class="barra" aria-hidden="true"><i id="barra"></i></div>
+      </div>
+    </div></div>
+    <div class="wrap corpo">
+      <div class="licao">
+        <section class="texto" id="texto" aria-live="polite"></section>
+        <section class="lab" aria-label="Laboratório">
+          <div id="labCodigo">
+            <div class="editor">
+              <div class="topo"><span>seu código</span><span id="rotulo">lição 1</span></div>
+              <textarea id="codigo" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Editor de código"></textarea>
+            </div>
+            <div class="botoes">
+              <button class="rodar" id="rodar">RODAR</button>
+              <button id="bdica" class="so-licao">DICA</button>
+              <button id="bresp" class="so-licao">VER RESPOSTA</button>
+              <button id="bzerar" class="so-licao">COMEÇAR DE NOVO</button>
+              <button id="bterminei" class="so-desafio" hidden>EU TERMINEI</button>
+              <button id="bsalvarC" class="so-caderno">SALVAR</button>
+              <button id="bnovoC" class="so-caderno">NOVO</button>
+              <button id="bguardar" class="so-licao so-desafio">GUARDAR NO CADERNO</button>
+            </div>
+            <div class="saida" id="saida" role="log"><span class="vazio">Aperte RODAR para ver o que o código faz.</span></div>
+            <div id="caixaPrevia" hidden>
+              <p class="etiq">a tela que o seu React desenhou:</p>
+              <div class="previa" id="previa"></div>
+            </div>
+            <div id="caixa3d" hidden>
+              <p class="etiq">a sua cena 3D:</p>
+              <div class="palco" id="palco"></div>
+            </div>
+            <div class="tela" id="tela" hidden>
+              <canvas id="cv" width="16" height="16" aria-label="Tela de pixels 16 por 16"></canvas>
+              <div class="setas" id="setas" hidden>
+                <button class="c" data-k="cima" aria-label="cima">▲</button>
+                <button data-k="esquerda" aria-label="esquerda">◀</button>
+                <button data-k="baixo" aria-label="baixo">▼</button>
+                <button data-k="direita" aria-label="direita">▶</button>
+                <p>Ou use as setas do teclado (clique na tela primeiro).</p>
+              </div>
+            </div>
+          </div>
+          <form class="quiz" id="quiz" hidden></form>
+          <div id="aviso" role="status"></div>
+          <div id="extra"></div>
+        </section>
+      </div>
+      <div class="nav" id="navLicoes">
+        <button class="bt" id="ant">LIÇÃO ANTERIOR</button>
+        <button class="bt" id="prox">PRÓXIMA LIÇÃO</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CÓDIGO DO JOGO: a lista das visitas (montado por paginas.js) -->
+  <section id="vJogo" data-view="jogo" hidden></section>
+
+  <!-- uma VISITA ao código do jogo (visitas.js) -->
+  <section id="vVisita" data-view="visita" hidden>
+    <div class="faixa"><div class="wrap">
+      <div class="migalha" id="vjMigalha"></div>
+      <div class="trilha" id="vjTrilha"></div>
+      <div class="barra" aria-hidden="true"><i id="vjBarra"></i></div>
+    </div></div>
+    <div class="wrap corpo">
+      <div class="visita">
+        <section class="intro" id="vjIntro" aria-live="polite"></section>
+        <section class="vj-lab" aria-label="O código">
+          <div class="ferramentas">
+            <button class="bt" id="vjTipos" aria-pressed="false">ESCONDER OS TIPOS</button>
+            <p><span class="ty-leg">roxo</span> = tipo do TypeScript. Ele ajuda você a programar, mas é apagado antes de ir para o navegador.</p>
+          </div>
+          <div id="vjBlocos"></div>
+          <div id="vjDemo"></div>
+        </section>
+        <section class="quizbox">
+          <h3>Perguntas</h3>
+          <form class="quiz" id="vjQuiz"></form>
+          <div id="vjAviso" role="status"></div>
+        </section>
+        <section class="desafio" id="vjDesafio"></section>
+      </div>
+      <div class="nav">
+        <button class="bt" id="vjAnt">VISITA ANTERIOR</button>
+        <button class="bt" id="vjProx">PRÓXIMA VISITA</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GLOSSÁRIO (montado por paginas.js) -->
+  <section id="vGlossario" data-view="glossario" hidden></section>
+
+  <!-- PROGRESSO (montado por paginas.js) -->
+  <section id="vProgresso" data-view="progresso" hidden></section>
+</main>
+
+<!-- a revisão de surpresa (revisao.js) -->
+<div id="revFundo" class="rev-fundo" hidden>
+  <div class="rev" role="dialog" aria-modal="true" aria-labelledby="revTit" id="revCaixa"></div>
+</div>
+
+<noscript><div class="wrap corpo"><p>A Escola do Código precisa de JavaScript ligado no navegador.</p></div></noscript>
+</body>
+</html>
