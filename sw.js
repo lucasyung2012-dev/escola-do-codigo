@@ -1,6 +1,6 @@
 /* Escola do Código: o service worker. Guarda o site no aparelho para funcionar sem internet depois da primeira visita.
    Ao mudar qualquer arquivo do site, troque a VERSAO para todo mundo receber a versão nova. */
-const VERSAO = "escola-2026-12-20b";
+const VERSAO = "escola-2026-12-20c";
 const FONTES = "escola-fontes-v1";
 /* o Python (Pyodide, uns 14 MB) fica numa gaveta separada: só é baixado na primeira lição de Python
    e não é apagado quando a VERSAO muda. Troque este nome só se trocar a versão do Pyodide. */
